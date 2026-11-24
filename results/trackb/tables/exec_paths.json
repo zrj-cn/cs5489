@@ -1,0 +1,36 @@
+{
+ "independent": {
+  "median_s_per_sheet": 6.406752631999552,
+  "mean_s_per_sheet": 6.023548072716221,
+  "ms_per_question": 320.3376315999776,
+  "max_abs_diff_vs_independent": 0.0,
+  "argmax_agreement_vs_independent": 1.0,
+  "peak_gpu_mem_gib": 8.61
+ },
+ "independent_batch": {
+  "median_s_per_sheet": 4.797485641203821,
+  "mean_s_per_sheet": 4.782826627511531,
+  "ms_per_question": 239.87428206019104,
+  "max_abs_diff_vs_independent": 0.06217649579048157,
+  "argmax_agreement_vs_independent": 0.975,
+  "peak_gpu_mem_gib": 10.6
+ },
+ "vision_cache_batch": {
+  "median_s_per_sheet": 4.157446031458676,
+  "mean_s_per_sheet": 3.677263862360269,
+  "ms_per_question": 207.8723015729338,
+  "max_abs_diff_vs_independent": 0.030967146158218384,
+  "argmax_agreement_vs_independent": 0.975,
+  "peak_gpu_mem_gib": 10.35
+ },
+ "prefix_share_batch": {
+  "median_s_per_sheet": 1.1616386026144028,
+  "mean_s_per_sheet": 1.1600117058027535,
+  "ms_per_question": 58.08193013072014,
+  "max_abs_diff_vs_independent": 0.06217649579048157,
+  "argmax_agreement_vs_independent": 0.975,
+  "peak_gpu_mem_gib": 10.47
+ },
+ "n_sheets": 40,
+ "n_questions": 20
+}

@@ -1,0 +1,4 @@
+# Proposed: content features + small feature-difference branch.
+_base_: af_dev.yaml
+model:
+  aux_branch: {type: diff, dim: 128, diff_type: backward, lag: 1, kernel_size: 1, norm: true, streams: joint}

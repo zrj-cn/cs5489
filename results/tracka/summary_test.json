@@ -1,0 +1,710 @@
+[
+ {
+  "setting": "af_final",
+  "n_seeds": 7,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 65.9564151194219,
+  "avg_mAP_std": 0.29262395607231534,
+  "mAP_mean": [
+   81.44381762070732,
+   77.39145581524352,
+   70.31130208245773,
+   57.79492532157659,
+   42.840574757124315
+  ],
+  "mAP_std": [
+   0.31036774102357495,
+   0.4246773747868239,
+   0.46141011717768815,
+   0.5868146001813426,
+   0.5769106921840621
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29251612,
+   "aux_branch": 0,
+   "boundary_head": 0,
+   "inference": 29251612
+  },
+  "aux_branch": {
+   "type": "none"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 51.531127101686366,
+   "BasketballDunk": 78.67704519903229,
+   "Billiards": 33.664029155005665,
+   "CleanAndJerk": 75.84304455359242,
+   "CliffDiving": 83.61387050852275,
+   "CricketBowling": 58.34739239388972,
+   "CricketShot": 38.291631914821785,
+   "Diving": 87.44247928295168,
+   "FrisbeeCatch": 31.996379669552116,
+   "GolfSwing": 55.14172799025617,
+   "HammerThrow": 79.67419471946639,
+   "HighJump": 87.22068336723981,
+   "JavelinThrow": 82.96878600269979,
+   "LongJump": 92.36041453667501,
+   "PoleVault": 86.88019244644806,
+   "Shotput": 64.22125371217143,
+   "SoccerPenalty": 52.93144988073851,
+   "TennisSwing": 53.201005317988134,
+   "ThrowDiscus": 76.94232900175683,
+   "VolleyballSpiking": 48.17926563394289
+  }
+ },
+ {
+  "setting": "af_final_content",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 65.54654364188593,
+  "avg_mAP_std": 0.3292717768444432,
+  "mAP_mean": [
+   81.26033685598115,
+   77.12077455282771,
+   69.74225658999019,
+   57.055106661970996,
+   42.554243548659635
+  ],
+  "mAP_std": [
+   0.5981192378476045,
+   0.6594502093706243,
+   0.5783524016290047,
+   0.1460164235400561,
+   0.49007192422360757
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29710748,
+   "aux_branch": 262528,
+   "boundary_head": 0,
+   "inference": 29710748
+  },
+  "aux_branch": {
+   "type": "content",
+   "dim": 128,
+   "diff_type": "backward",
+   "lag": 1,
+   "kernel_size": 1,
+   "norm": true,
+   "streams": "joint"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 52.14604040067964,
+   "BasketballDunk": 78.66889023312811,
+   "Billiards": 31.839514847358863,
+   "CleanAndJerk": 73.97145324629383,
+   "CliffDiving": 82.81793760723221,
+   "CricketBowling": 57.25634514902277,
+   "CricketShot": 38.084665200406505,
+   "Diving": 87.31736735329906,
+   "FrisbeeCatch": 31.348502014339623,
+   "GolfSwing": 56.41700081252091,
+   "HammerThrow": 79.40397159182723,
+   "HighJump": 88.1455676354261,
+   "JavelinThrow": 82.09223930032357,
+   "LongJump": 92.20477259454739,
+   "PoleVault": 87.03801870961534,
+   "Shotput": 63.4489338589068,
+   "SoccerPenalty": 52.752157364340455,
+   "TennisSwing": 52.46010408310239,
+   "ThrowDiscus": 75.46388201367836,
+   "VolleyballSpiking": 48.053508821669574
+  }
+ },
+ {
+  "setting": "af_final_content_drop03",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 65.53970905279103,
+  "avg_mAP_std": 0.6509834397103135,
+  "mAP_mean": [
+   81.40335394743751,
+   77.133293244467,
+   69.55695783063204,
+   57.176839842160426,
+   42.42810039925811
+  ],
+  "mAP_std": [
+   0.2365097338778595,
+   0.32771101853097656,
+   0.6585248401049674,
+   1.2984982111781682,
+   0.8324445818110993
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29710748,
+   "aux_branch": 262528,
+   "boundary_head": 0,
+   "reg_adapter": 0,
+   "inference": 29710748
+  },
+  "aux_branch": {
+   "type": "content",
+   "dim": 128,
+   "diff_type": "backward",
+   "lag": 1,
+   "kernel_size": 1,
+   "norm": true,
+   "streams": "joint",
+   "dropout": 0.3
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 50.990041624519066,
+   "BasketballDunk": 79.31334914084806,
+   "Billiards": 31.870879986369527,
+   "CleanAndJerk": 75.29513520774267,
+   "CliffDiving": 83.99088659707652,
+   "CricketBowling": 58.558066467333745,
+   "CricketShot": 38.09158210759922,
+   "Diving": 87.75187146671675,
+   "FrisbeeCatch": 31.594497472987133,
+   "GolfSwing": 55.22806223491402,
+   "HammerThrow": 80.2150745691593,
+   "HighJump": 88.02677799489219,
+   "JavelinThrow": 81.226651831614,
+   "LongJump": 91.93503021419814,
+   "PoleVault": 87.1783627439491,
+   "Shotput": 63.72655357877366,
+   "SoccerPenalty": 51.87020083385288,
+   "TennisSwing": 51.07881237024247,
+   "ThrowDiscus": 75.8234711125969,
+   "VolleyballSpiking": 47.02887350043506
+  }
+ },
+ {
+  "setting": "af_final_diff",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 62.00407403633818,
+  "avg_mAP_std": 0.14805419467070952,
+  "mAP_mean": [
+   78.72273689504196,
+   73.51666458217426,
+   65.59382238462058,
+   53.5252101837603,
+   38.66193613609383
+  ],
+  "mAP_std": [
+   0.15095589562274778,
+   0.6022838729818402,
+   0.3272755796232431,
+   0.43524620685135246,
+   0.737053976287584
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29710748,
+   "aux_branch": 262528,
+   "boundary_head": 0,
+   "inference": 29710748
+  },
+  "aux_branch": {
+   "type": "diff",
+   "dim": 128,
+   "diff_type": "backward",
+   "lag": 1,
+   "kernel_size": 1,
+   "norm": true,
+   "streams": "joint"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 45.27132317695642,
+   "BasketballDunk": 74.75638721587764,
+   "Billiards": 29.713069258187264,
+   "CleanAndJerk": 71.57149735933679,
+   "CliffDiving": 80.26728662820945,
+   "CricketBowling": 52.74994539035597,
+   "CricketShot": 33.17972998240596,
+   "Diving": 84.50765086920481,
+   "FrisbeeCatch": 27.203246092975654,
+   "GolfSwing": 54.84132342342312,
+   "HammerThrow": 78.78684132797272,
+   "HighJump": 88.52550590038851,
+   "JavelinThrow": 80.58659017857146,
+   "LongJump": 90.4409323798213,
+   "PoleVault": 84.44747778611034,
+   "Shotput": 60.17378449747351,
+   "SoccerPenalty": 36.418583547711236,
+   "TennisSwing": 49.3224888298385,
+   "ThrowDiscus": 74.5238199911499,
+   "VolleyballSpiking": 42.79399689079311
+  }
+ },
+ {
+  "setting": "af_final_diff_box2_drop03",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 63.16324909899904,
+  "avg_mAP_std": 0.7206986322860707,
+  "mAP_mean": [
+   79.78496879892921,
+   74.9892818138581,
+   66.44507328433498,
+   54.55153629186575,
+   40.04538530600713
+  ],
+  "mAP_std": [
+   0.5293413988876399,
+   0.5512010575068422,
+   1.0215284408192735,
+   0.6575115043114043,
+   0.9438652731334346
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29710748,
+   "aux_branch": 262528,
+   "boundary_head": 0,
+   "reg_adapter": 0,
+   "inference": 29710748
+  },
+  "aux_branch": {
+   "type": "diff",
+   "dim": 128,
+   "diff_type": "box",
+   "lag": 2,
+   "kernel_size": 1,
+   "norm": true,
+   "streams": "joint",
+   "dropout": 0.3
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 46.40717715387015,
+   "BasketballDunk": 77.45227328908055,
+   "Billiards": 32.14445497589983,
+   "CleanAndJerk": 70.50255207165165,
+   "CliffDiving": 80.43359413880835,
+   "CricketBowling": 55.943174957665086,
+   "CricketShot": 35.49242317643134,
+   "Diving": 84.75351335658962,
+   "FrisbeeCatch": 29.958095108545685,
+   "GolfSwing": 52.2297762505181,
+   "HammerThrow": 79.06257234749496,
+   "HighJump": 88.36668785343065,
+   "JavelinThrow": 81.61025650145083,
+   "LongJump": 92.4149847569612,
+   "PoleVault": 85.43048950934137,
+   "Shotput": 60.47557267699789,
+   "SoccerPenalty": 39.36115634444928,
+   "TennisSwing": 49.42709028865197,
+   "ThrowDiscus": 74.49479280493291,
+   "VolleyballSpiking": 47.30434441720939
+  }
+ },
+ {
+  "setting": "af_final_diff_split",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 64.08359473271777,
+  "avg_mAP_std": 0.13411526637848467,
+  "mAP_mean": [
+   80.40143732644067,
+   75.94075303733769,
+   67.64052938731488,
+   55.94710742475723,
+   40.488146487738426
+  ],
+  "mAP_std": [
+   0.4430242261695963,
+   0.4055082679946549,
+   0.10143256042369958,
+   0.4302470269917081,
+   0.1303546804644873
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29579676,
+   "aux_branch": 131456,
+   "boundary_head": 0,
+   "reg_adapter": 0,
+   "inference": 29579676
+  },
+  "aux_branch": {
+   "type": "diff",
+   "dim": 128,
+   "diff_type": "backward",
+   "lag": 1,
+   "kernel_size": 1,
+   "norm": true,
+   "streams": "split"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 49.087086946458975,
+   "BasketballDunk": 76.93270830999111,
+   "Billiards": 31.2031936015209,
+   "CleanAndJerk": 72.98265878488316,
+   "CliffDiving": 81.70620379883937,
+   "CricketBowling": 55.49202446379419,
+   "CricketShot": 35.02448583105855,
+   "Diving": 85.71144237933636,
+   "FrisbeeCatch": 28.994016565176793,
+   "GolfSwing": 58.776162357331465,
+   "HammerThrow": 78.74704950497615,
+   "HighJump": 88.58875844278778,
+   "JavelinThrow": 81.60446245873517,
+   "LongJump": 92.56702402110139,
+   "PoleVault": 85.75170944056384,
+   "Shotput": 63.1868300949019,
+   "SoccerPenalty": 41.46913656615463,
+   "TennisSwing": 51.43630263808085,
+   "ThrowDiscus": 76.6103251457614,
+   "VolleyballSpiking": 45.80031330290151
+  }
+ },
+ {
+  "setting": "af_final_ep50",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   50
+  ],
+  "avg_mAP_mean": 65.18639355724675,
+  "avg_mAP_std": 0.5971045581415079,
+  "mAP_mean": [
+   80.16020131204023,
+   76.44565015203712,
+   68.95059194807021,
+   57.300837556618454,
+   43.074686817467786
+  ],
+  "mAP_std": [
+   0.2705291591443585,
+   0.42413960130673106,
+   0.7317633570932954,
+   0.6488832210413756,
+   0.9597278833422884
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 29251612,
+   "aux_branch": 0,
+   "boundary_head": 0,
+   "reg_adapter": 0,
+   "inference": 29251612
+  },
+  "aux_branch": {
+   "type": "none"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 50.38495647558964,
+   "BasketballDunk": 77.73802365518075,
+   "Billiards": 34.32373870023112,
+   "CleanAndJerk": 76.06932590044843,
+   "CliffDiving": 82.54676963992337,
+   "CricketBowling": 57.322177898348926,
+   "CricketShot": 35.90447403363829,
+   "Diving": 87.02486389543407,
+   "FrisbeeCatch": 29.532901657997684,
+   "GolfSwing": 57.42539917805315,
+   "HammerThrow": 78.4016678012014,
+   "HighJump": 86.64695537041229,
+   "JavelinThrow": 82.24344767003912,
+   "LongJump": 92.49629604786303,
+   "PoleVault": 88.70409726514562,
+   "Shotput": 62.29182724573621,
+   "SoccerPenalty": 50.62637826644135,
+   "TennisSwing": 51.184837852352594,
+   "ThrowDiscus": 77.30169005976774,
+   "VolleyballSpiking": 45.55804253113042
+  }
+ },
+ {
+  "setting": "af_final_reg_content",
+  "n_seeds": 7,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 66.2149087484777,
+  "avg_mAP_std": 0.39949888921738935,
+  "mAP_mean": [
+   81.64961748737346,
+   77.70530317812616,
+   70.56367993672379,
+   58.25087195143656,
+   42.9050711887286
+  ],
+  "mAP_std": [
+   0.3838443230716755,
+   0.5420876110436816,
+   0.4251516376406161,
+   0.5268434572978082,
+   0.962316750456289
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 30038556,
+   "aux_branch": 0,
+   "boundary_head": 0,
+   "reg_adapter": 786944,
+   "inference": 30038556
+  },
+  "aux_branch": {
+   "type": "none"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 51.85408916101694,
+   "BasketballDunk": 78.84066882789388,
+   "Billiards": 34.813177909056556,
+   "CleanAndJerk": 74.38109568053667,
+   "CliffDiving": 83.5331629332152,
+   "CricketBowling": 57.96416717599827,
+   "CricketShot": 37.61035757514883,
+   "Diving": 87.79802655339678,
+   "FrisbeeCatch": 31.433134149517578,
+   "GolfSwing": 59.02901515562815,
+   "HammerThrow": 79.63320300421151,
+   "HighJump": 87.29518171679017,
+   "JavelinThrow": 82.20119971599618,
+   "LongJump": 92.93089295344971,
+   "PoleVault": 87.89255772513904,
+   "Shotput": 63.92285580999807,
+   "SoccerPenalty": 53.718839113171526,
+   "TennisSwing": 54.178776615633474,
+   "ThrowDiscus": 77.06944070593418,
+   "VolleyballSpiking": 48.198332487821425
+  }
+ },
+ {
+  "setting": "af_final_reg_diff_w4",
+  "n_seeds": 7,
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "epochs": [
+   35
+  ],
+  "avg_mAP_mean": 66.01452621378813,
+  "avg_mAP_std": 0.24106114842725693,
+  "mAP_mean": [
+   81.28214239797572,
+   77.38920124717205,
+   69.99469315120652,
+   58.36634968405017,
+   43.04024458853608
+  ],
+  "mAP_std": [
+   0.39020227928557877,
+   0.3624550011840308,
+   0.30997752353215285,
+   0.6320150330964487,
+   0.6110368458672165
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 30038556,
+   "aux_branch": 0,
+   "boundary_head": 0,
+   "reg_adapter": 786944,
+   "inference": 30038556
+  },
+  "aux_branch": {
+   "type": "none"
+  },
+  "per_class_AP_avg": {
+   "BaseballPitch": 52.070581614135655,
+   "BasketballDunk": 78.60645122675561,
+   "Billiards": 34.76577924054011,
+   "CleanAndJerk": 73.3025924232647,
+   "CliffDiving": 83.8487877559784,
+   "CricketBowling": 57.590272698140886,
+   "CricketShot": 38.011214221123524,
+   "Diving": 87.6165663474469,
+   "FrisbeeCatch": 31.62025344624447,
+   "GolfSwing": 57.389704022403656,
+   "HammerThrow": 80.04687433822112,
+   "HighJump": 87.46579971572737,
+   "JavelinThrow": 82.20272579709771,
+   "LongJump": 92.01697413623123,
+   "PoleVault": 87.72708048674926,
+   "Shotput": 63.08895455361429,
+   "SoccerPenalty": 55.00752584972282,
+   "TennisSwing": 53.791663523683845,
+   "ThrowDiscus": 78.2238582360246,
+   "VolleyballSpiking": 45.89686464265604
+  }
+ },
+ {
+  "setting": "tm_final",
+  "n_seeds": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "epochs": [
+   65
+  ],
+  "avg_mAP_mean": 64.27946863713076,
+  "avg_mAP_std": 0.12430029790882738,
+  "mAP_mean": [
+   79.6761421703611,
+   75.7408061693985,
+   67.57489102388983,
+   56.552045681881225,
+   41.8534581401231
+  ],
+  "mAP_std": [
+   0.5042739008015197,
+   0.26956750063504875,
+   0.23103464749794633,
+   0.44195980065629287,
+   0.25725847920266715
+  ],
+  "tiou": [
+   0.3,
+   0.39999999999999997,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "params": {
+   "total": 7117852,
+   "aux_branch": 0,
+   "boundary_head": 0,
+   "inference": 7117852
+  },
+  "aux_branch": null,
+  "per_class_AP_avg": {
+   "BaseballPitch": 47.97815345239207,
+   "BasketballDunk": 77.42536675898421,
+   "Billiards": 32.31460233566909,
+   "CleanAndJerk": 75.34328301283065,
+   "CliffDiving": 82.59588850952436,
+   "CricketBowling": 54.004705498593076,
+   "CricketShot": 32.30559772038502,
+   "Diving": 86.62138386410354,
+   "FrisbeeCatch": 33.075666973267026,
+   "GolfSwing": 58.59901980594241,
+   "HammerThrow": 78.4017710733521,
+   "HighJump": 86.17904435192557,
+   "JavelinThrow": 82.77656908455461,
+   "LongJump": 92.9447833688743,
+   "PoleVault": 88.76095874905313,
+   "Shotput": 54.97570470498503,
+   "SoccerPenalty": 46.54874550058789,
+   "TennisSwing": 49.77868240314118,
+   "ThrowDiscus": 77.37259826846709,
+   "VolleyballSpiking": 47.58684730598272
+  }
+ }
+]

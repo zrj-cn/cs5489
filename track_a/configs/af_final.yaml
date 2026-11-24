@@ -1,0 +1,5 @@
+# Final: train on all 200 training-pool videos, evaluate once on the 213 test videos.
+# Branch settings must match the dev run chosen in af_dev.yaml.
+_base_: af_dev.yaml
+train_split: [train, dev]
+val_split: [test]

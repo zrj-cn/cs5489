@@ -1,0 +1,134 @@
+# Shared defaults for every Track B experiment. Experiment configs inherit
+# with `base: [...]` and override only what differs. Relative paths are
+# relative to the project root. `${VAR:-default}` reads environment variables.
+
+run:
+  name: default
+  out_dir: runs/default
+  scores_dir: null          # default: <out_dir>/scores/<backend>_<settings-hash>/
+  save_sheets: 4            # write the first N contact sheets as JPEG for inspection
+
+backend:
+  type: visual_jev          # visual_jev | qwen_base | jev_api | mock
+
+# --------------------------------------------------------------------------
+# Local Visual Jev: frozen Qwen3-VL-4B-Instruct + released answer-SFT LoRA.
+# Loaded strictly from local directories (HF offline mode is forced).
+visual_jev:
+  upstream_code_dir: third_party/Visual-Jev/code   # github.com/guanxuyu-sv/Visual-Jev @ a392eae
+  base_model_path: ${TRACKB_QWEN_DIR:-models/Qwen3-VL-4B-Instruct}
+  adapter_path: ${TRACKB_ADAPTER_DIR:-models/visual-jev-4b-answer-sft}
+  adapter_subfolder: null   # null = seed 0 (repo root); "seed1" / "seed2" for the other seeds
+  device: cuda:0
+  dtype: bfloat16           # the adapter was trained and measured in bfloat16
+  attn_implementation: sdpa
+  max_pixels: 200704        # adapter training budget; APPLIED ONLY with enforce_max_pixels: true.
+  enforce_max_pixels: false # false = processor default = full sheet size (888x510 -> 448 visual tokens);
+                            # the flag exists because transformers 5.17 ignored the old way of setting it
+  min_pixels: null
+  execution_path: prefix_share_batch   # image + context prefilled once, questions batched
+  max_questions_per_pass: 32
+  debias_option_order: false # also ask with options [no, yes] and average (2x cost)
+  yes_label: "yes"
+  no_label: "no"
+
+# --------------------------------------------------------------------------
+# TypeSafe Jev API (hosted comparator). Key: $TYPESAFE_API_KEY, else key_file.
+api:
+  endpoint: https://api.typesafe.ai/v1/systemone
+  model: jev-1.13.0         # pinned: the jev-latest alias moves between releases
+  env_var: TYPESAFE_API_KEY
+  key_file: ${TYPESAFE_API_KEY_FILE:-api/jev-api.txt}   # relative to the repository root; git-ignored
+  transport: multipart      # multipart | base64
+  image_format: jpg         # jpg | png
+  jpeg_quality: 90
+  state_image_key: contact_sheet
+  instruction_suffix: " Answer using the frames in `contact_sheet`."
+  timeout_s: 60
+  max_retries: 6
+  backoff_s: 1.0
+  max_concurrency: 4
+  long_context: false
+  spend_ledger: runs/api_spend.json   # cumulative API spending, shared by all runs
+  budget_usd: null          # hard cap in USD (set per experiment config)
+  price_per_mtok: 0.042     # USD per million input tokens (docs, 2026-10-18)
+
+# --------------------------------------------------------------------------
+video:
+  reader: auto              # auto (decord if installed, else ffmpeg) | ffmpeg | decord
+  short_side: 256           # frames are resized on decode; tiles are smaller anyway
+
+questions:
+  recognition_context: >-
+    This image is a contact sheet of {n_frames} frames sampled in temporal order
+    from one action segment of a sports video ({duration:.1f} seconds long).
+    Frames are numbered and read left to right, top to bottom.
+  recognition_template: "Do these frames show {description}?"
+  detection_context: >-
+    This image is a contact sheet of {n_frames} frames sampled in temporal order
+    from a window of {span:.0f} seconds of a sports video. Frames are numbered and read
+    left to right, top to bottom. Frame {center_index}, outlined in red, is the
+    window's central moment; the other frames are surrounding context.
+  detection_template: "At the central moment (the frame outlined in red), is this taking place: {description}?"
+  background_question: {}   # optional, e.g. {detection: "At the central moment ..., is no sports action taking place?"}
+  # classes: provided by track_b/configs/thumos14_classes.yaml (or the experiment config)
+
+recognition:
+  n_frames: 9
+  sampling: centered        # centered | endpoints
+  min_span_s: 1.0           # very short segments are widened to this span for sampling
+  batch_requests: 4
+  contact_sheet:
+    rows: 3
+    cols: 3
+    tile_width: 288
+    tile_height: 162
+    padding: 6
+    label: index
+    highlight_center: false
+
+detection:
+  stride_s: 1.0             # distance between window centers
+  span_s: 8.0               # temporal context around each center
+  n_frames: 9               # odd, so the middle frame is exactly at the center
+  offset_s: null            # null = stride/2
+  edge_mode: clamp          # clamp | shift
+  batch_requests: 8
+  contact_sheet:
+    rows: 3
+    cols: 3
+    tile_width: 288
+    tile_height: 162
+    padding: 6
+    label: index
+    highlight_center: true
+    highlight_width: 5
+
+aggregation:
+  smooth_kernel_s: 2.0
+  smooth_type: mean
+  thresholds: [0.3, 0.5, 0.7]
+  class_thresholds: {}
+  rejection: threshold      # threshold | relative | background
+  relative_alpha: 0.5
+  merge_gap_s: 1.0
+  min_duration_s: 1.0
+  score_type: mean          # mean | max | contrast
+  contrast_margin: 0.25
+  nms_type: soft            # hard | soft | none
+  nms_iou: 0.5
+  soft_sigma: 0.5
+  min_score: 0.001
+  max_per_video: 200
+
+tuning:                     # grid searched on dev-video score caches (`tune`)
+  objective: average_mAP
+  grid:
+    smooth_kernel_s: [0.0, 2.0, 4.0]
+    thresholds: [[0.5], [0.3, 0.5, 0.7], [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]]
+    rejection: [threshold, relative]
+    merge_gap_s: [0.0, 2.0]
+    score_type: [mean, contrast]
+
+evaluation:
+  tious: [0.3, 0.4, 0.5, 0.6, 0.7]

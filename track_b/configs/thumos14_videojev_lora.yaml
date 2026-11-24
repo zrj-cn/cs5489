@@ -1,0 +1,13 @@
+# VideoJev-4B + LoRA fine-tuned on the THUMOS14 TRAIN videos (trackb.finetune.videojev_lora).
+# Same detection protocol as thumos14_videojev.yaml. `videojev.lora_path`, `videojev.chunk_s` and
+# `run.out_dir` are set per evaluation by track_b/scripts/run_videojev_lora.py. The class gate comes from
+# the BASE model's gate caches (the LoRA run only trains grounding), linked in by that script.
+base: [thumos14_videojev.yaml]
+run:
+  name: thumos14_videojev_lora
+  out_dir: runs/videojev_lora/eval/default
+videojev:
+  lora_path: null
+tuning:
+  grid:
+    gate: [none, "chunk:soft0.25", "chunk:soft1", "video:soft0.25"]

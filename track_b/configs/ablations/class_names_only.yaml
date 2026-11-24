@@ -1,0 +1,25 @@
+# Prompt ablation: bare class names instead of the descriptive phrases in
+# thumos14_classes.yaml (same templates, same contact sheets).
+base: ../thumos14_visual_jev.yaml
+questions:
+  classes:
+    BaseballPitch: "a baseball pitch"
+    BasketballDunk: "a basketball dunk"
+    Billiards: "billiards"
+    CleanAndJerk: "a clean and jerk"
+    CliffDiving: "cliff diving"
+    CricketBowling: "cricket bowling"
+    CricketShot: "a cricket shot"
+    Diving: "diving"
+    FrisbeeCatch: "a frisbee catch"
+    GolfSwing: "a golf swing"
+    HammerThrow: "a hammer throw"
+    HighJump: "a high jump"
+    JavelinThrow: "a javelin throw"
+    LongJump: "a long jump"
+    PoleVault: "a pole vault"
+    Shotput: "a shot put"
+    SoccerPenalty: "a soccer penalty"
+    TennisSwing: "a tennis swing"
+    ThrowDiscus: "a discus throw"
+    VolleyballSpiking: "a volleyball spike"

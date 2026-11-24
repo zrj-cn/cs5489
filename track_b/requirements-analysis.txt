@@ -1,0 +1,4 @@
+# Analysis and figures for the report (python -m trackb.analysis.*); no torch needed.
+scikit-learn==1.9.1
+matplotlib==3.11.2
+scipy==1.17.1

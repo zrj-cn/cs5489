@@ -1,0 +1,7 @@
+# Principal local system: frozen Visual Jev 4B (Qwen3-VL-4B + answer-SFT LoRA).
+base: [base.yaml, thumos14_classes.yaml]
+run:
+  name: thumos14_visual_jev
+  out_dir: runs/thumos14_visual_jev
+backend:
+  type: visual_jev

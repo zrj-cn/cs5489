@@ -1,0 +1,5 @@
+# TemporalMaxer final: all 200 training-pool videos -> 213 test videos.
+# Set opt.early_stop_epochs to the epoch count chosen on dev, if any.
+_base_: tm_dev.yaml
+train_split: [train, dev]
+val_split: [test]

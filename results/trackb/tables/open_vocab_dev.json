@@ -1,0 +1,20 @@
+{
+ "n_segments": 538,
+ "variants": {
+  "original": {
+   "accuracy": 0.7639405204460966
+  },
+  "paraphrase": {
+   "accuracy": 0.7453531598513011
+  },
+  "names": {
+   "accuracy": 0.7881040892193308
+  },
+  "plus6": {
+   "accuracy": 0.7546468401486989,
+   "accuracy_over_first_20_options": 0.7639405204460966,
+   "share_predicted_on_new_classes": 0.022304832713754646
+  }
+ },
+ "paraphrase_same_prediction_as_original": 0.8643122676579925
+}

@@ -1,0 +1,48 @@
+# SYNTHETIC VERIFICATION ONLY: colour-coded synthetic videos + MOCK backend.
+# Exercises the full pipeline without model weights, data or network access.
+base: base.yaml
+run:
+  name: smoke
+  out_dir: runs/smoke
+  save_sheets: 4
+backend:
+  type: mock
+  mock:
+    focus: auto            # center tile for detection, all tiles for recognition
+    sigma: 40.0
+    floor: 0.03
+    noise: 0.05
+    seed: 0
+    palette:               # must match data/synthetic.py DEFAULT_PALETTE order
+      BaseballPitch: [230, 40, 40]
+      BasketballDunk: [40, 200, 60]
+      Billiards: [50, 90, 230]
+      CleanAndJerk: [240, 210, 40]
+      CliffDiving: [200, 60, 220]
+      CricketBowling: [40, 210, 220]
+questions:
+  classes:
+    BaseballPitch: "a baseball pitch"
+    BasketballDunk: "a basketball dunk"
+    Billiards: "a billiards shot"
+    CleanAndJerk: "a clean and jerk"
+    CliffDiving: "cliff diving"
+    CricketBowling: "cricket bowling"
+data:
+  name: synthetic
+  n_videos: 8
+  seed: 0
+  fps: 10
+  duration_range: [40, 80]
+  action_len_range: [2.0, 9.0]
+  mp4_dir: null            # set to a folder to route frames through real mp4 + ffmpeg
+video:
+  reader: ffmpeg
+  short_side: 180
+detection:
+  batch_requests: 16
+tuning:
+  grid:
+    smooth_kernel_s: [0.0, 2.0]
+    thresholds: [[0.5], [0.3, 0.5, 0.7]]
+    rejection: [threshold, relative]

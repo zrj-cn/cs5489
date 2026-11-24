@@ -1,0 +1,36 @@
+# credentials -- never commit
+api/
+*.key
+*api*.txt
+.env
+
+# large local assets (see DOWNLOADS.md)
+models/
+data/*
+!data/splits/
+runs/
+third_party/
+
+# environments / caches
+.venv/
+.venv-videojev/
+.venv-tracka/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# generated deliverable pack (rebuilt by report_pack/package.sh)
+CS5489_project_pack/
+CS5489_project_pack.zip
+
+# LaTeX / build by-products
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# not published: plotting / report-building code and the generated report materials
+report_pack/
+final_materials/
+track_a/tracka/report_figs.py

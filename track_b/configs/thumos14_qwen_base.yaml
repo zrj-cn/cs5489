@@ -1,0 +1,8 @@
+# Supporting control: the unadapted Qwen3-VL-4B backbone with the same prompt
+# layout and readout (no LoRA adapter).
+base: [base.yaml, thumos14_classes.yaml]
+run:
+  name: thumos14_qwen_base
+  out_dir: runs/thumos14_qwen_base
+backend:
+  type: qwen_base

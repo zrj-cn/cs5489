@@ -1,0 +1,10 @@
+# Principal hosted comparator: TypeSafe Jev API with matched contact sheets,
+# shared context and question texts.
+base: [base.yaml, thumos14_classes.yaml]
+run:
+  name: thumos14_jev_api
+  out_dir: runs/thumos14_jev_api
+backend:
+  type: jev_api
+api:
+  budget_usd: 3.0           # hard cap agreed with the project owner (2026-10-18); ledger: runs/api_spend.json

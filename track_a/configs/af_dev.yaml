@@ -1,0 +1,5 @@
+# Development: train on 160 videos, evaluate on the 40 dev videos.
+# Original ActionFormer (no aux branch).
+_base_: af_base.yaml
+train_split: [train]
+val_split: [dev]

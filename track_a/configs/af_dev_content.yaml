@@ -1,0 +1,5 @@
+# Capacity control: the same branch (identical parameter count) fed the content
+# features instead of their differences.
+_base_: af_dev.yaml
+model:
+  aux_branch: {type: content, dim: 128, diff_type: backward, lag: 1, kernel_size: 1, norm: true, streams: joint}

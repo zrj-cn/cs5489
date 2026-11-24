@@ -1,0 +1,41 @@
+# VideoJev-4B (MCG-NJU/VideoJev): a decision model that reads the video itself.
+# Needs its own environment: .venv-videojev (track_b/requirements-videojev.txt).
+# Detection asks one grounding question per class after a shared video prefix
+# and caches the per-candidate sigmoid probabilities (one candidate per frame
+# pair, i.e. every 2 / detection_fps seconds); recognition asks one 20-option
+# choice question per segment. Contact-sheet settings do not apply.
+base: [base.yaml, thumos14_classes.yaml]
+run:
+  name: thumos14_videojev
+  out_dir: runs/thumos14_videojev
+backend:
+  type: videojev
+
+videojev:
+  model_path: ${TRACKB_VIDEOJEV_DIR:-models/VideoJev-4B}   # HF ZhuYuhan/VideoJev-4B @ 1c1a253
+  device: cuda:0
+  attn_implementation: flash_attention_2
+  detection_fps: 4.0        # upstream grounding setting -> one candidate every 0.5 s
+  chunk_s: 120.0            # longer videos are split into overlapping chunks. Each grounding
+  overlap_s: 20.0           # question lists every candidate timestamp, so 20 questions cost
+                            # ~360 tokens per video second on top of ~135 for the video itself:
+                            # a 120 s chunk is ~60k tokens (~16.5 GiB peak on an RTX 3090),
+                            # a 240 s chunk (~120k tokens) runs out of memory there.
+  context: 65536            # memory guard (upstream grounding uses 147456): questions that do not
+                            # fit after the video prefix go to further forward passes
+  recognition_fps: 4.0
+  recognition_min_span_s: 2.0   # short segments are widened (centred) to this span
+  recognition_context: 262144   # upstream QA context
+  recognition_query: "Which sports action is performed in this video?"
+
+questions:
+  # grounding queries are plain event descriptions, as in VideoJev's training data
+  detection_template: "{description}"
+
+tuning:
+  grid:
+    smooth_kernel_s: [0.0, 1.0, 2.0, 4.0]
+    thresholds: [[0.25], [0.5], [0.3, 0.5, 0.7], [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]]
+    rejection: [threshold, relative]
+    merge_gap_s: [0.0, 1.0, 2.0]
+    score_type: [mean, contrast]

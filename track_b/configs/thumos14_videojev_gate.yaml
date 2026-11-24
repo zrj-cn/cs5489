@@ -1,0 +1,16 @@
+# VideoJev with a zero-shot class gate. Same detection scores as
+# thumos14_videojev.yaml (shared cache), plus one 20-option "which action?"
+# question per 120 s chunk (`score-gate`). Its class probabilities can reweight
+# (soft) or remove (top-k) classes per video or per chunk before aggregation.
+# Whether and how to gate is selected on dev together with the other
+# aggregation settings; "none" stays in the grid.
+base: [thumos14_videojev.yaml]
+run:
+  name: thumos14_videojev_gate
+  out_dir: runs/thumos14_videojev_gate
+  scores_dir: runs/thumos14_videojev/scores   # reuse the ungated run's detection scores
+
+tuning:
+  grid:
+    gate: [none, "video:soft0.25", "video:soft1", "video:top1", "video:top2",
+           "chunk:soft0.25", "chunk:soft1", "chunk:top1", "chunk:top2"]

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Track B 结构化视觉决策</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+/* Layout: one reading column (~72ch) on a quiet "track-side" paper, with
+   full-width figure and table rows; the red of the outlined centre frame is
+   the only accent, blue is the data colour. */
+:root {
+  --paper: #f6f7f5;
+  --panel: #ffffff;
+  --ink: #15191d;
+  --ink-2: #4b545d;
+  --ink-3: #6f7880;
+  --rule: #d8dcdf;
+  --signal: #cf3427;      /* the red outline of the centre frame */
+  --signal-soft: #fbe7e4;
+  --lane: #2a6fb8;        /* data / system colour */
+  --lane-soft: #e3eef9;
+  --good: #1d7a4f;
+  --fig: #fcfcfb;         /* figures were rendered on this surface */
+  --font-display: "Archivo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --step--1: 0.84rem;
+  --step-0: 1rem;
+  --step-1: 1.2rem;
+  --step-2: 1.55rem;
+  --step-3: 2.1rem;
+  --step-4: clamp(2.2rem, 5vw, 3.4rem);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111417; --panel: #181d21; --ink: #e9ecee; --ink-2: #aab3bb; --ink-3: #87909a;
+    --rule: #2b3238; --signal: #ff6b5d; --signal-soft: #3a1e1b; --lane: #6aa9ee; --lane-soft: #18293b;
+    --good: #5cc28f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111417; --panel: #181d21; --ink: #e9ecee; --ink-2: #aab3bb; --ink-3: #87909a;
+  --rule: #2b3238; --signal: #ff6b5d; --signal-soft: #3a1e1b; --lane: #6aa9ee; --lane-soft: #18293b;
+  --good: #5cc28f; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--step-0)/1.62 var(--font-body);
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--lane); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-block: 0 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.prose { max-width: 72ch; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding-block: 18px 14px; border-bottom: 1px solid var(--rule);
+  font: 500 var(--step--1)/1.3 var(--font-mono); color: var(--ink-3); letter-spacing: 0.02em;
+}
+.lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.lang a, .lang span { padding: 4px 12px; text-decoration: none; color: var(--ink-2); }
+.lang span { background: var(--ink); color: var(--paper); }
+
+/* ---------- header ---------- */
+header.hero { padding-block: 40px 28px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 820px) { header.hero { grid-template-columns: minmax(0, 1fr); } }
+.eyebrow {
+  font: 600 var(--step--1)/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--signal);
+}
+h1 {
+  font-family: var(--font-display); font-stretch: 80%; font-weight: 800;
+  font-size: var(--step-4); line-height: 1.02; letter-spacing: -0.01em; margin: 10px 0 16px; text-wrap: balance;
+}
+.lede { font-size: var(--step-1); color: var(--ink-2); margin: 0; max-width: 60ch; }
+.sheet-card { margin: 0; background: var(--fig); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+.sheet-card figcaption { color: #4b545d; }
+.prompt {
+  margin-top: 10px; font: 400 0.8rem/1.45 var(--font-mono); color: #2a3036; background: #eef0ee;
+  border-left: 3px solid #cf3427; padding: 8px 10px; border-radius: 0 4px 4px 0;
+}
+.prompt b { color: #cf3427; font-weight: 600; }
+
+/* ---------- key numbers ---------- */
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+@media (max-width: 820px) { .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.key { background: var(--panel); padding: 16px 16px 14px; display: grid; gap: 4px; align-content: start; }
+.key .label { font: 600 0.72rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.key .num { font: 700 1.75rem/1.1 var(--font-display); font-stretch: 85%; font-variant-numeric: tabular-nums; }
+.key .num .from { color: var(--ink-3); font-weight: 500; }
+.key .num .arrow { color: var(--signal); }
+@media (max-width: 480px) { .key .num { font-size: 1.35rem; } .key { padding: 12px; } }
+.key .note { font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
+
+/* ---------- sections ---------- */
+nav.toc { margin-block: 28px 8px; display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 var(--step--1)/1.4 var(--font-mono); }
+nav.toc a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+nav.toc a:hover { color: var(--signal); border-color: var(--signal); }
+section { padding-block: 40px 8px; border-top: 1px solid var(--rule); margin-top: 32px; }
+h2 {
+  font-family: var(--font-display); font-stretch: 85%; font-weight: 750; font-size: var(--step-3);
+  line-height: 1.1; margin: 0 0 6px; text-wrap: balance;
+}
+h2 .tag { font: 600 var(--step--1)/1 var(--font-mono); color: var(--signal); letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 8px; }
+h3 { font-family: var(--font-display); font-stretch: 90%; font-weight: 700; font-size: var(--step-1); margin: 30px 0 6px; text-wrap: balance; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--ink-3); }
+strong { font-weight: 600; }
+.mono, code { font-family: var(--font-mono); font-size: 0.9em; }
+code { background: var(--lane-soft); padding: 1px 5px; border-radius: 3px; }
+
+/* ---------- pipeline diagram ---------- */
+.pipe { margin-block: 18px 8px; overflow-x: auto; }
+.pipe-inner { min-width: 860px; display: grid; gap: 14px; }
+.lane-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; align-items: stretch; }
+.stage { position: relative; background: var(--panel); border: 1px solid var(--rule); padding: 12px 12px 10px; margin-right: 22px; border-radius: 4px; }
+.stage:last-child { margin-right: 0; }
+.stage:not(:last-child)::after {
+  content: ""; position: absolute; right: -19px; top: 50%; width: 16px; height: 2px; background: var(--ink-3);
+}
+.stage:not(:last-child)::before {
+  content: ""; position: absolute; right: -20px; top: calc(50% - 4px); border: 5px solid transparent; border-left: 6px solid var(--ink-3);
+}
+.stage .k { font: 600 0.68rem/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.stage .t { font: 700 0.98rem/1.25 var(--font-display); font-stretch: 90%; margin: 4px 0 4px; }
+.stage .d { font-size: 0.8rem; line-height: 1.4; color: var(--ink-2); }
+.stage.hot { border-color: var(--signal); box-shadow: inset 0 3px 0 var(--signal); }
+.stage.model { border-color: var(--lane); box-shadow: inset 0 3px 0 var(--lane); }
+.branch { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.branch .stage { grid-column: 4 / span 2; border-style: dashed; margin-right: 22px; }
+.branch .stage::after, .branch .stage::before { display: none; }
+.branch-note { grid-column: 6; align-self: center; font-size: 0.78rem; color: var(--ink-2); line-height: 1.4; padding-left: 4px; }
+.legend { font-size: var(--step--1); color: var(--ink-3); margin-top: 6px; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; margin-block: 12px 18px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+thead th { font: 600 0.72rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); background: var(--paper); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.best td { background: var(--signal-soft); }
+tr.group td { font: 600 0.72rem/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); background: var(--paper); }
+.neg { color: var(--signal); }
+.pos { color: var(--good); }
+
+/* ---------- figures ---------- */
+figure.fig { margin: 16px 0 22px; }
+figure.fig .frame { background: var(--fig); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; }
+figcaption { font-size: var(--step--1); color: var(--ink-2); line-height: 1.5; margin-top: 8px; max-width: 80ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- findings ---------- */
+.finding { border-left: 3px solid var(--lane); padding: 2px 0 2px 14px; margin: 14px 0; max-width: 78ch; }
+.finding.red { border-color: var(--signal); }
+.finding p:last-child { margin-bottom: 0; }
+
+/* ---------- experiment list ---------- */
+.exp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 820px) { .exp-grid { grid-template-columns: minmax(0, 1fr); } }
+.exp { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.exp .id { font: 600 0.72rem/1.2 var(--font-mono); color: var(--signal); letter-spacing: 0.08em; }
+.exp .t { font: 700 1.02rem/1.25 var(--font-display); font-stretch: 90%; }
+.exp .q { font-size: 0.88rem; color: var(--ink-2); line-height: 1.45; }
+.exp .s { font: 400 0.76rem/1.4 var(--font-mono); color: var(--ink-3); }
+
+pre {
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto;
+  font: 400 0.82rem/1.55 var(--font-mono); color: var(--ink);
+}
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: var(--step--1); color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+
+</style>
+</head>
+<body>
+<div class="wrap" lang="zh-CN">
+
+<div class="topbar">
+  <span>CS5489 机器学习 · 课程项目 · Track B</span>
+  <span class="lang"><a href="trackb_en.html" lang="en">English</a><span aria-current="true">中文</span></span>
+</div>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">THUMOS14 · 20 类 · 动作识别与时序检测</div>
+    <h1>让视觉语言模型回答：视频里正在发生什么</h1>
+    <p class="lede">Track B 把视频帧按时间顺序排成一张联络表（contact sheet），对每个动作类别向决策模型提出一个“是/否”问题，再把随时间变化的回答聚合成带类别的时间区间。我们实现了整条流水线，检验了哪些设计选择真正重要，比较了本地模型与托管的 TypeSafe Jev API，并在模型冻结的特征上训练了轻量分类头。</p>
+  </div>
+  <figure class="sheet-card">
+    <img src="figures/example_contact_sheet.jpg" alt="一张 3×3 联络表，包含高尔夫视频的 9 帧，中间帧用红框标出。" width="888" height="510">
+    <div class="prompt">Frame 5, outlined in red, is the window's central moment; the other frames are surrounding context.<br><b>Q:</b> At the central moment (the frame outlined in red), is this taking place: a golf swing, with a golfer swinging a club to hit the ball? <b>→ P(yes)</b></div>
+    <figcaption>模型实际收到的一个检测窗口：<span class="mono">video_validation_0000281</span> 中 <span class="mono">t = 114.5 s</span> 前后 4 秒内的 9 帧。同一张图会被问 20 个问题，每个类别一个（提示词为英文原文）。</figcaption>
+  </figure>
+</header>
+
+<div class="keys" role="list">
+  <div class="key" role="listitem"><span class="label">识别 · 测试集</span><span class="num"><span class="from">0.750</span> <span class="arrow">→</span> 0.829</span><span class="note">准确率：零样本 → 冻结特征上的学习分类头</span></div>
+  <div class="key" role="listitem"><span class="label">检测 · 测试集</span><span class="num"><span class="from">0.085</span> <span class="arrow">→</span> 0.194</span><span class="note">mAP@tIoU 0.3:0.7：零样本 → 带时间上下文的分类头</span></div>
+  <div class="key" role="listitem"><span class="label">适配器对照</span><span class="num">0.129 <span class="from">vs 0.086</span></span><span class="note">检测 mAP：不带 vs 带 Visual Jev 适配器的 Qwen3-VL</span></div>
+  <div class="key" role="listitem"><span class="label">托管 API</span><span class="num">$2.06</span><span class="note">19,514 次请求、4,900 万输入 token，未超出 $3 预算</span></div>
+</div>
+
+<nav class="toc" aria-label="目录">
+  <a href="#architecture">系统架构</a><a href="#protocol">评测协议</a><a href="#data">数据</a><a href="#experiments">实验</a><a href="#recognition">识别结果</a><a href="#detection">检测结果</a><a href="#api">API 与适配器</a><a href="#cost">成本</a><a href="#takeaways">结论</a><a href="#reproduce">复现</a>
+</nav>
+
+<!-- ===================================================== -->
+<section id="architecture">
+  <h2><span class="tag">工作原理</span>系统架构</h2>
+  <div class="prose">
+    <p>检测时流水线从不使用真实动作边界。每个步骤都是独立模块，因此联络表设计、问题、决策模型和聚合方法都可以单独替换。</p>
+  </div>
+
+  <div class="pipe" role="img" aria-label="流水线：未剪辑视频、滑动窗口、联络表、20 个类别问题、决策模型、得分序列聚合为检测结果；冻结特征分支进入学习分类头。">
+    <div class="pipe-inner">
+      <div class="lane-row">
+        <div class="stage"><div class="k">输入</div><div class="t">未剪辑视频</div><div class="d">THUMOS14 mp4，320×180，用 ffmpeg 解码</div></div>
+        <div class="stage"><div class="k">采样</div><div class="t">滑动窗口</div><div class="d">每 1 秒一个中心；4 秒内取 9 帧，中间帧恰好位于 <span class="mono">t</span></div></div>
+        <div class="stage hot"><div class="k">表示</div><div class="t">联络表</div><div class="d">按时间顺序排成 3×3，888×510 像素，中心帧红框标出</div></div>
+        <div class="stage"><div class="k">提问</div><div class="t">20 个类别问题</div><div class="d">共享上下文 + 每类一个是/否问题</div></div>
+        <div class="stage model"><div class="k">决策</div><div class="t">决策模型</div><div class="d">Visual Jev 4B · Qwen3-VL-4B · TypeSafe Jev API → P(yes)</div></div>
+        <div class="stage"><div class="k">聚合</div><div class="t">时间区间</div><div class="d">平滑、阈值、背景拒识、合并、soft-NMS → (类别, 起点, 终点, 置信度)</div></div>
+      </div>
+      <div class="branch">
+        <div class="stage"><div class="k">实验中新增</div><div class="t">冻结特征 → 学习分类头</div><div class="d">同一次前向传播得到的视觉编码器分块特征、语言模型隐状态和 yes/no logit 差值；用逻辑回归 / SVM / k-NN 分类头替代 P(yes)</div></div>
+        <div class="branch-note">分类头只用 200 个训练池视频训练，输出接入同一聚合模块。</div>
+      </div>
+    </div>
+  </div>
+  <p class="legend">识别走同一路径，但输入是给定的动作片段：在片段内均匀取 9 帧、生成一张联络表，预测类别为 20 个 P(yes) 的最大者。</p>
+
+  <h3>决策模型</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>后端</th><th>说明</th><th>输出</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Visual Jev 4B</strong>（本地）</td><td>冻结的 Qwen3-VL-4B-Instruct 加官方发布的 answer-SFT LoRA 适配器，使用上游原始代码推理</td><td>选项 [yes, no] 对应 " A"/" B" logit 的 softmax</td></tr>
+      <tr><td>Qwen3-VL-4B（本地）</td><td>同一主干但不加适配器，用于评估适配器的作用</td><td>同上</td></tr>
+      <tr><td>TypeSafe Jev API</td><td>托管决策模型 <span class="mono">jev-1.13.0</span>；以 <span class="mono">noul</span> 问题发送相同的联络表、上下文和问题</td><td>校准后的“是”概率</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>代码结构</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>模块</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">trackb/video.py, windows.py</td><td>帧解码；窗口中心与帧时间（不使用标注）</td></tr>
+      <tr><td class="mono">trackb/contact_sheet.py, questions.py</td><td>联络表布局、编号、中心帧高亮；每类问题与共享上下文</td></tr>
+      <tr><td class="mono">trackb/backends/</td><td>Visual Jev / Qwen3-VL（共享前缀批处理，可输出特征）、Jev API（重试、花费上限）、mock</td></tr>
+      <tr><td class="mono">trackb/pipeline.py</td><td>识别流程；按视频缓存窗口得分（可续跑、可多 GPU 分片）</td></tr>
+      <tr><td class="mono">trackb/aggregation.py, tuning.py, evaluation.py</td><td>区间生成与 NMS；聚合参数网格搜索与按视频分组的交叉验证；准确率与 mAP</td></tr>
+      <tr><td class="mono">trackb/analysis/</td><td>数据探索、消融汇总、学习分类头（scikit-learn）、API 对比、误差分析、作图</td></tr>
+      <tr><td class="mono">scripts/gpu_queue.py</td><td>把任务列表分发到 GPU 槽位；7 张 RTX 3090 上运行 13 个进程</td></tr>
+    </tbody>
+  </table></div>
+  <div class="prose">
+    <p>两个工程细节很关键。第一，20 个问题共享同一张图和上下文，因此前缀只计算一次，20 个短后缀作为一个批次运行：比逐个提问<strong>快 5.5 倍</strong>，答案在 bf16 数值误差范围内一致。第二，在做分辨率消融时我们发现，图像像素预算（<code>max_pixels</code>）在 transformers 5.17 下被静默忽略；我们用一个显式开关修复了它，保证已有缓存仍然有效，并测量了它的影响（见下文）。</p>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="protocol">
+  <h2><span class="tag">规则</span>评测协议</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>数据：</strong>标准 THUMOS14 20 类设定。训练池为 200 个带标注的验证集视频，按视频划分为 train（160）和 dev（40）。测试集 213 个视频，只有显式加 <code>--allow-test</code> 才会运行。</li>
+      <li><strong>选择：</strong>联络表设计、提示词、窗口跨度和聚合参数在 dev 上选定；学习分类头的超参数和聚合参数在训练池上用<strong>按视频分组的 5 折交叉验证</strong>选定。每个系统只在测试集上评估一次。</li>
+      <li><strong>指标：</strong>识别 = 给定真实片段上的准确率；检测 = 完整视频上 tIoU 0.3、0.4、0.5、0.6、0.7 的 mAP 及其平均。</li>
+      <li><strong>不确定性：</strong>识别用配对 McNemar 检验；准确率与 mAP 差值用按整段视频重采样的配对 bootstrap。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="data">
+  <h2><span class="tag">建模之前</span>数据对窗口设计的启示</h2>
+  <div class="prose">
+    <ul>
+      <li>动作很短：中位时长 <strong>2.9 秒</strong>；34% 短于 2 秒，10% 短于 1 秒。各类中位时长从 1.1 秒（CricketBowling）到 9.7 秒（CleanAndJerk）不等。</li>
+      <li>视频大部分是背景：动作覆盖时间的中位比例在训练池为 23%，测试集为 25%。</li>
+      <li>同类动作重复出现且间隔很近：到下一个同类实例的中位间隔为 3.2 秒，因此长窗口常同时包含动作、背景和下一个动作。</li>
+      <li>类别不平衡，且训练池与测试集分布有偏移（PoleVault 训练池 120 个实例，测试集 400 个）。有 30 个标注实例的起点晚于视频结束；按标准协议保留。</li>
+    </ul>
+  </div>
+  <div class="two">
+    <figure class="fig"><div class="frame"><img src="figures/data_durations_by_class.png" alt="各类动作时长箱线图（对数坐标），参考线为 1、4、8 秒。" loading="lazy"></div><figcaption><b>各类动作时长</b>与 1 秒步长、4 秒 / 8 秒窗口跨度的对比。</figcaption></figure>
+    <figure class="fig"><div class="frame"><img src="figures/data_video_structure.png" alt="前景比例、视频长度及同类实例间隔的直方图。" loading="lazy"></div><figcaption><b>视频结构：</b>动作覆盖时间比例、视频长度、同类实例间隔。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="experiments">
+  <h2><span class="tag">实验内容</span>实验设计</h2>
+  <div class="prose"><p>总计约 7.5 小时（7 张 RTX 3090）GPU 计算、1.5 小时 CPU 分析，以及 $2.06 的 API 调用。每个实验回答一个设计问题。</p></div>
+  <div class="exp-grid">
+    <div class="exp"><span class="id">E1 · dev</span><span class="t">识别消融</span><span class="q">联络表、模型和提示词中哪些选择重要？共 13 个变体：适配器随机种子、无适配器、1–16 帧、图像分辨率、帧顺序、提示词措辞、选项顺序去偏。</span><span class="s">每个变体 538 个 dev 片段 · McNemar + 视频 bootstrap</span></div>
+    <div class="exp"><span class="id">E2 · dev</span><span class="t">检测窗口设计</span><span class="q">窗口应包含多少时间上下文、应该问什么？单帧 vs 2/4/8 秒内 9 帧、整窗问题、打乱上下文、无适配器、API。</span><span class="s">40 个 dev 视频，每种约 7,500 个窗口 · 5 折交叉验证 mAP</span></div>
+    <div class="exp"><span class="id">E3 · train + test</span><span class="t">主要零样本运行</span><span class="q">选定设计在全部训练池和测试视频上运行，同时保存冻结特征。</span><span class="s">约 8.8 万个窗口、6,400 个片段，两个本地模型</span></div>
+    <div class="exp"><span class="id">E4 · 训练池 → test</span><span class="t">学习识别分类头</span><span class="q">冻结特征能否胜过是/否回答？8 种表示 × 4 种分类器（逻辑回归、线性 SVM、RBF SVM、k-NN），以及 PCA、k-means、t-SNE。</span><span class="s">3,007 个训练池片段 · 分组 5 折交叉验证</span></div>
+    <div class="exp"><span class="id">E5 · 训练池 → test</span><span class="t">学习检测分类头</span><span class="q">在窗口特征上（可加相邻窗口及其差分）训练逐类分类头，能否比 P(yes) 定位得更准？</span><span class="s">约 4.2 万个训练池窗口 · 聚合参数在折外得分上调优</span></div>
+    <div class="exp"><span class="id">E6 · dev + test</span><span class="t">托管 API vs 本地模型</span><span class="q">把相同联络表和问题发给 TypeSafe Jev API：dev 与测试集识别，dev 与预先指定的四分之一测试集检测。</span><span class="s">19,514 次请求 · $3 预算中花费 $2.06</span></div>
+    <div class="exp"><span class="id">E7 · test</span><span class="t">测试集适配器对照</span><span class="q">dev 上“无适配器主干检测更好”的发现，在全部 213 个测试视频上是否成立？</span><span class="s">4.6 万个窗口 · 配对视频 bootstrap</span></div>
+    <div class="exp"><span class="id">E8 · 空闲 GPU</span><span class="t">成本</span><span class="q">每种联络表设计的单张耗时和显存；共享前缀 vs 逐个提问。</span><span class="s">每种设置 30–40 张真实联络表</span></div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="recognition">
+  <h2><span class="tag">结果 · 识别</span>多帧有用，帧顺序无关</h2>
+
+  <h3>E1 · 联络表提问中真正重要的因素（dev）</h3>
+  <figure class="fig"><div class="frame"><img src="figures/recognition_ablation_dev.png" alt="13 个变体相对基线的准确率变化及置信区间。" loading="lazy"></div><figcaption><b>相对基线的准确率变化</b>（基线：Visual Jev 种子 0、9 帧、全分辨率、描述性短语；dev 准确率 0.736）。橙色：显著变差（McNemar p &lt; 0.05）。误差线：95% 配对视频 bootstrap 置信区间。</figcaption></figure>
+  <div class="finding red"><p><strong>帧数：</strong>单帧下降 12 个百分点；4、9、16 帧之间差异在噪声范围内。<strong>顺序：</strong>打乱或倒序排列帧几乎没有影响（0.732、0.730），说明模型把联络表当作一组视角，而不是时间序列。</p></div>
+  <div class="finding"><p><strong>分辨率：</strong>把联络表缩小到适配器训练时的像素预算（180 个视觉 token，而非 448 个）下降 5 个百分点，降到 90 个 token 下降 10 个百分点。<strong>措辞：</strong>描述性短语比只写类名高 5 个百分点。<strong>适配器：</strong>种子 0 与无适配器主干持平；种子 1、2 略差。</p></div>
+
+  <h3>测试集零样本识别（3,358 个片段）</h3>
+  <div class="two">
+    <div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>系统</th><th class="n">准确率</th><th class="n">Top-3</th></tr></thead>
+        <tbody>
+          <tr><td>Visual Jev 4B（本地）</td><td class="n">0.750</td><td class="n">0.955</td></tr>
+          <tr><td>Qwen3-VL-4B，无适配器</td><td class="n">0.753</td><td class="n">0.929</td></tr>
+          <tr><td>TypeSafe Jev API</td><td class="n">0.761</td><td class="n">–</td></tr>
+          <tr><td>API 与 Visual Jev 概率平均</td><td class="n">0.770</td><td class="n">–</td></tr>
+          <tr><td>任一正确（oracle）</td><td class="n">0.841</td><td class="n">–</td></tr>
+        </tbody>
+      </table></div>
+      <p class="prose">API 领先 0.010（McNemar p = 0.16），不显著。两个系统在 22% 的片段上预测不同，且各自答对的片段不同，因此错误具有一定互补性。大多数错误发生在外观相似的项目之间。</p>
+    </div>
+    <figure class="fig"><div class="frame"><img src="figures/recognition_confusion_test.png" alt="20 类按行归一化的混淆矩阵。" loading="lazy"></div><figcaption><b>混淆</b>集中在相似项目：HammerThrow → ThrowDiscus/Shotput、HighJump → PoleVault、Diving → CliffDiving、CricketShot → CricketBowling。</figcaption></figure>
+  </div>
+
+  <h3>E4 · 冻结特征上的学习分类头</h3>
+  <div class="prose"><p>回答问题的同一次前向传播也会产生隐藏表示（P(yes) 完全一致，耗时增加约 1%）。在训练池上训练轻量分类器后，测试准确率从 0.750 提升到 <strong>0.829</strong>。表中为分组 5 折交叉验证准确率（括号内为测试准确率）。</p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>表示</th><th class="n">维度</th><th class="n">逻辑回归</th><th class="n">线性 SVM</th><th class="n">RBF SVM</th><th class="n">k-NN</th></tr></thead>
+    <tbody>
+      <tr><td>零样本 yes−no 差值</td><td class="n">20</td><td class="n">0.766 (0.784)</td><td class="n">0.762 (0.730)</td><td class="n">0.762 (0.784)</td><td class="n">0.732 (0.759)</td></tr>
+      <tr><td>视觉编码器，分块均值</td><td class="n">2560</td><td class="n">0.768 (0.818)</td><td class="n">0.759 (0.805)</td><td class="n">0.747 (0.802)</td><td class="n">0.681 (0.699)</td></tr>
+      <tr class="best"><td>视觉，分块均值 + 标准差（交叉验证选中）</td><td class="n">5120</td><td class="n">0.800 (0.829)</td><td class="n">0.783 (0.811)</td><td class="n">0.749 (0.811)</td><td class="n">0.642 (0.709)</td></tr>
+      <tr><td>视觉，均值 + |时间差分|</td><td class="n">5120</td><td class="n">0.776 (0.814)</td><td class="n">0.770 (0.795)</td><td class="n">0.731 (0.795)</td><td class="n">0.630 (0.677)</td></tr>
+      <tr><td>视觉，9 块按时间顺序拼接</td><td class="n">23040</td><td class="n">0.780 (0.825)</td><td class="n">0.762 (0.804)</td><td class="n">0.768 (0.817)</td><td class="n">0.678 (0.711)</td></tr>
+      <tr><td>语言模型，图像 token 均值</td><td class="n">2560</td><td class="n">0.792 (0.827)</td><td class="n">0.793 (0.829)</td><td class="n">0.773 (0.820)</td><td class="n">0.752 (0.734)</td></tr>
+      <tr><td>语言模型，前缀最后一个 token</td><td class="n">2560</td><td class="n">0.769 (0.812)</td><td class="n">0.774 (0.805)</td><td class="n">0.741 (0.800)</td><td class="n">0.669 (0.688)</td></tr>
+      <tr><td>零样本 argmax（不训练）</td><td class="n">–</td><td class="n">0.730 (0.750)</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+  <div class="finding"><p>考虑顺序的特征（时间差分、按序拼接）并不优于与顺序无关的池化，这与打乱帧的消融结果一致。线性模型最好，k-NN 最弱。保留 64 个 PCA 主成分即可达到完整维度准确率的 96–99%。k-means（k = 20）聚类中，20 维零样本差值与类别最吻合（NMI 0.79），优于语言模型图像 token（0.74）和视觉特征（0.64）。</p></div>
+  <div class="two">
+    <figure class="fig"><div class="frame"><img src="figures/probe_recognition_pca_vj.png" alt="准确率随 PCA 主成分数量变化以及累计解释方差。" loading="lazy"></div><figcaption><b>PCA：</b>几十个主成分即承载了类别信息。</figcaption></figure>
+    <figure class="fig"><div class="frame"><img src="figures/probe_recognition_tsne_vj.png" alt="两张 t-SNE 图，标出三组易混淆类别。" loading="lazy"></div><figcaption><b>t-SNE：</b>投掷类项目与跳跃类项目相互重叠，与混淆矩阵一致。</figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="detection">
+  <h2><span class="tag">结果 · 检测</span>上下文有帮助，过多上下文会模糊边界</h2>
+
+  <h3>E2 · dev 上的窗口设计</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>窗口设计</th><th class="n">逐窗口 mAP</th><th class="n">交叉验证检测 mAP</th><th class="n">背景回答“是”</th></tr></thead>
+    <tbody>
+      <tr><td>单帧</td><td class="n">0.430</td><td class="n">0.146</td><td class="n">35%</td></tr>
+      <tr><td>2 秒内 9 帧</td><td class="n">0.494</td><td class="n">0.154</td><td class="n">32%</td></tr>
+      <tr class="best"><td>4 秒内 9 帧（选中）</td><td class="n">0.497</td><td class="n">0.170</td><td class="n">39%</td></tr>
+      <tr><td>8 秒内 9 帧</td><td class="n">0.495</td><td class="n">0.119</td><td class="n">46%</td></tr>
+      <tr><td>8 秒，询问整个窗口</td><td class="n">0.422</td><td class="n">0.056</td><td class="n">57%</td></tr>
+      <tr><td>4 秒，打乱上下文帧</td><td class="n">0.505</td><td class="n">0.175</td><td class="n">38%</td></tr>
+      <tr><td>4 秒，Qwen3-VL 无适配器</td><td class="n">0.473</td><td class="n">0.216</td><td class="n">21%</td></tr>
+      <tr><td>4 秒，TypeSafe Jev API</td><td class="n">0.434</td><td class="n">0.194</td><td class="n">43%</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="fig"><div class="frame"><img src="figures/detection_boundary_profile_dev.png" alt="真实类别平均 P(yes) 随相对动作起点和终点的时间偏移变化，每种窗口跨度一条曲线。" loading="lazy"></div><figcaption><b>边界模糊：</b>2、4、8 秒跨度对单个时刻的判断能力相同，但较长的窗口会在动作开始前几秒和结束后几秒仍回答“是”，导致区间过宽。询问红框中心时刻至关重要：改问整个窗口会损失三分之二的 mAP。</figcaption></figure>
+
+  <h3>E5 · 测试集上的学习窗口分类头（213 个视频）</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>窗口得分</th><th class="n">维度</th><th class="n">mAP@0.3</th><th class="n">@0.5</th><th class="n">@0.7</th><th class="n">平均 mAP</th></tr></thead>
+    <tbody>
+      <tr><td>零样本 P(yes)</td><td class="n">–</td><td class="n">0.187</td><td class="n">0.068</td><td class="n">0.013</td><td class="n">0.085</td></tr>
+      <tr><td>20 维差值上的分类头</td><td class="n">20</td><td class="n">0.324</td><td class="n">0.141</td><td class="n">0.035</td><td class="n">0.159</td></tr>
+      <tr class="best"><td>差值 + 相邻窗口及差分（交叉验证选中）</td><td class="n">140</td><td class="n">0.362</td><td class="n">0.180</td><td class="n">0.052</td><td class="n">0.194</td></tr>
+      <tr><td>中心帧视觉特征</td><td class="n">2560</td><td class="n">0.298</td><td class="n">0.157</td><td class="n">0.050</td><td class="n">0.166</td></tr>
+      <tr><td>中心帧视觉 + 上下文</td><td class="n">17920</td><td class="n">0.331</td><td class="n">0.190</td><td class="n">0.062</td><td class="n">0.191</td></tr>
+      <tr><td>语言模型图像 token 均值 + 上下文</td><td class="n">17920</td><td class="n">0.312</td><td class="n">0.162</td><td class="n">0.058</td><td class="n">0.174</td></tr>
+    </tbody>
+  </table></div>
+  <div class="finding red"><p>分类头使测试 mAP <strong>提高一倍以上</strong>。大部分提升来自时间上下文（0.159 → 0.194）：一旦模型被训练去利用相邻窗口之间的差异，这些差异就有助于定位。这正是 Track B 对 Track A“特征差分”问题的对应回答。</p></div>
+  <div class="two">
+    <figure class="fig"><div class="frame"><img src="figures/detection_errors_test.png" alt="检测结果类型堆叠条形图以及按动作时长分组的召回率。" loading="lazy"></div><figcaption><b>误差：</b>真阳性 15% → 31%，类别混淆 19% → 7%，背景误检 30% → 19%。短于 2 秒的动作仍最难（召回率 0.08 → 0.32）。</figcaption></figure>
+    <figure class="fig"><div class="frame"><img src="figures/detection_per_class_test.png" alt="按中位动作时长排序的各类 AP 条形图。" loading="lazy"></div><figcaption><b>各类：</b>AP 大致随动作时长增加；LongJump 和 CleanAndJerk 最好，FrisbeeCatch 和 Billiards 最差。</figcaption></figure>
+  </div>
+  <figure class="fig"><div class="frame"><img src="figures/detection_timelines_test.png" alt="三个测试视频的得分随时间变化曲线，阴影为真实标注，条形为检测结果。" loading="lazy"></div><figcaption><b>时间线：</b>零样本 P(yes)（蓝色）几乎是二值的，并且对场景做出反应：在高尔夫球场上，两次挥杆之间也接近 1。学习分类头（橙色）在实例之间更低，能更好地分开重复动作。</figcaption></figure>
+  <p class="prose">作为参照：有监督的特征型检测器（如 ActionFormer）在 THUMOS14 上平均 mAP 约 0.67。即使加上训练的分类头，这种基于冻结模型提问的方法仍有很大差距。</p>
+</section>
+
+<!-- ===================================================== -->
+<section id="api">
+  <h2><span class="tag">结果 · 对比</span>托管 API、本地模型与适配器</h2>
+  <figure class="fig"><div class="frame"><img src="figures/api_vs_local.png" alt="三个系统的识别准确率条形图，以及 API 与本地模型检测 mAP 随 tIoU 的变化。" loading="lazy"></div><figcaption><b>相同输入：</b>左为 dev 与测试集识别准确率；右为预先指定的 54 个测试视频子集（每隔 4 个取 1 个）上的检测 mAP，各系统的聚合参数均在 dev 上调优。</figcaption></figure>
+  <div class="two">
+    <div class="table-wrap"><table>
+      <thead><tr><th>54 个视频的测试子集</th><th class="n">逐窗口 mAP</th><th class="n">平均 mAP</th></tr></thead>
+      <tbody>
+        <tr><td>TypeSafe Jev API</td><td class="n">0.447</td><td class="n">0.208</td></tr>
+        <tr><td>Visual Jev 4B（本地）</td><td class="n">0.451</td><td class="n">0.174</td></tr>
+        <tr><td>差值，95% 视频 bootstrap</td><td class="n" colspan="2">+0.034 [−0.008, +0.113]</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>全部 213 个测试视频</th><th class="n">背景回答“是”</th><th class="n">平均 mAP</th></tr></thead>
+      <tbody>
+        <tr><td>Visual Jev 4B（带适配器）</td><td class="n">46%</td><td class="n">0.086</td></tr>
+        <tr class="best"><td>Qwen3-VL-4B（无适配器）</td><td class="n">24%</td><td class="n">0.129</td></tr>
+        <tr><td>差值，95% 视频 bootstrap</td><td class="n" colspan="2">−0.044 [−0.057, −0.028]</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="finding"><p><strong>API vs 本地：</strong>逐窗口准确度相同，检测 mAP 更高，但差异不显著。API 的概率是分级的（最高类中位数 0.90，次高类 0.38），而 Visual Jev 几乎是二值的（0.99 / 0.03）。我们的解释是：大量得分并列在 1.0 会削弱区间排序；在本地模型 logit 差值上训练的分类头正好解决这一问题。</p></div>
+  <div class="finding red"><p><strong>官方适配器损害检测。</strong>Visual Jev 在背景窗口上回答“是”的比例是无适配器主干的两倍，测试集 mAP 低 0.044。在识别这种强制选择任务中，偏向“是”没有代价，两者持平（0.750 vs 0.753）。对检测而言，模型在背景上是否校准，比识别准确率更重要。</p></div>
+</section>
+
+<!-- ===================================================== -->
+<section id="cost">
+  <h2><span class="tag">结果 · 成本</span>一次决策的成本</h2>
+  <div class="two">
+    <div class="table-wrap"><table>
+      <thead><tr><th>联络表（单张空闲 RTX 3090）</th><th class="n">视觉 token</th><th class="n">秒 / 张</th><th class="n">显存</th></tr></thead>
+      <tbody>
+        <tr><td>1 帧</td><td class="n">81</td><td class="n">0.43</td><td class="n">9.2 GiB</td></tr>
+        <tr><td>4 帧</td><td class="n">209</td><td class="n">0.46</td><td class="n">9.6 GiB</td></tr>
+        <tr class="best"><td>9 帧，全尺寸（采用）</td><td class="n">448</td><td class="n">0.54</td><td class="n">10.4 GiB</td></tr>
+        <tr><td>16 帧</td><td class="n">777</td><td class="n">0.72</td><td class="n">11.4 GiB</td></tr>
+        <tr><td>9 帧，20 万像素</td><td class="n">180</td><td class="n">0.49</td><td class="n">9.5 GiB</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <ul>
+        <li>成本主要来自 20 个问题后缀，而不是图像。全分辨率只比缩小后的联络表多花 10–20% 时间，而后者会损失 5–10 个百分点的准确率。</li>
+        <li>共享前缀批处理：每张 1.16 秒，逐个提问需 6.41 秒。</li>
+        <li>完整测试集检测：4.6 万个窗口，本地约 6.9 GPU 小时；若用 API 约 $4.9（每张 $0.000107，约 2,530 个输入 token，输出免费）。</li>
+        <li>学习分类头的推理成本可忽略不计。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="takeaways">
+  <h2><span class="tag">总结</span>主要结论</h2>
+  <div class="prose">
+    <ul>
+      <li>视觉语言模型仅凭一张联络表即可零样本识别 THUMOS14 动作，准确率 75%；在冻结特征上加线性分类头可达 83%。</li>
+      <li>模型利用多个视角，但不利用它们的顺序。打乱帧后识别和检测都不变，时间差分特征对识别也没有帮助。</li>
+      <li>检测是难点：测试集零样本 mAP 仅 0.085。长窗口模糊边界，模型对场景而非时刻做出反应，短动作容易漏检。</li>
+      <li>带相邻窗口上下文的学习分类头把检测 mAP 提高到 0.194。校准与背景行为比识别准确率更重要，这也解释了为何无适配器主干优于带适配器的模型。</li>
+      <li>托管 API 与本地模型表现接近；两者错误不同，平均二者的概率能提升识别。</li>
+      <li>只看 dev 的估计偏乐观：40 个 dev 视频比 train 和测试集更容易（同一设置下分别为 0.19、0.10、0.086 mAP）。</li>
+    </ul>
+    <h3>未完成的部分</h3>
+    <ul>
+      <li>没有微调视觉语言模型本身，只在冻结特征上训练了轻量分类头。</li>
+      <li>受 $3 预算限制，API 检测只覆盖了预先指定的四分之一测试视频。</li>
+      <li>无适配器的 Qwen3-VL 只做了零样本评估；在其特征上训练分类头可能效果更好。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section id="reproduce">
+  <h2><span class="tag">代码</span>复现</h2>
+  <div class="prose"><p>完整数值与表格见 <span class="mono">results/trackb/RESULTS.md</span>。所有阶段都可以在项目根目录重新运行：</p></div>
+<pre>bash scripts/reproduce_experiments.sh data          # 统计与数据图（CPU）
+bash scripts/reproduce_experiments.sh rec-ablation  # dev 识别消融（GPU）
+bash scripts/reproduce_experiments.sh det-ablation  # dev 窗口设计（GPU）
+bash scripts/reproduce_experiments.sh main          # train + test 打分、对照实验、成本测试（GPU）
+bash scripts/reproduce_experiments.sh api           # TypeSafe Jev API 运行（已花费 $2.06）
+bash scripts/reproduce_experiments.sh analysis      # 全部表格与图（CPU）</pre>
+</section>
+
+<footer>CS5489 课程项目 Track B · Rui Xu、Yiwen Zhang、Rujie Zheng · 实验运行于 2026-10-18 · 图表位于 <span class="mono">results/trackb/</span></footer>
+</div>
+
+</body>
+</html>

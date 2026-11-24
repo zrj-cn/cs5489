@@ -1,0 +1,9 @@
+# Published protocol, for checking the setup against the released numbers
+# (train on all 200 validation videos, test on 213) and for evaluating the
+# released checkpoint. Uses the original json and the original model class.
+_base_: af_base.yaml
+model_name: LocPointTransformer
+dataset:
+  json_file: data/thumos14/actionformer/annotations/thumos14.json
+train_split: [validation]
+val_split: [test]

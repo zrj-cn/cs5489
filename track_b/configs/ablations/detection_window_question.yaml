@@ -1,0 +1,11 @@
+# Question ablation: ask about the whole window ("do these frames show ...")
+# instead of the red-outlined central moment. Same sheets otherwise.
+base: ../thumos14_visual_jev.yaml
+questions:
+  detection_context: >-
+    This image is a contact sheet of {n_frames} frames sampled in temporal order
+    from a window of {span:.0f} seconds of a sports video. Frames are numbered and read
+    left to right, top to bottom.
+  detection_template: "Do these frames show {description}?"
+detection:
+  contact_sheet: {highlight_center: false}

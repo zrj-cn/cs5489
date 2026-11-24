@@ -1,0 +1,41 @@
+# THUMOS14 standard 20 detection classes and their question descriptions.
+# Each entry may be a description string, or a mapping with `description` and
+# optional full-text overrides `recognition:` / `detection:` for that class.
+questions:
+  classes:
+    BaseballPitch: "a baseball pitch, with the pitcher throwing the ball toward the batter"
+    BasketballDunk: "a basketball dunk, with a player jumping and forcing the ball down through the hoop"
+    Billiards: "a billiards shot, with a player striking a ball with a cue on a pool table"
+    CleanAndJerk: "a clean and jerk, with a weightlifter lifting a barbell to the shoulders and then overhead"
+    CliffDiving: "cliff diving, with a person jumping from a cliff or high rock into water"
+    CricketBowling: "cricket bowling, with a bowler running up and delivering the ball toward the batsman"
+    CricketShot: "a cricket shot, with a batsman swinging the bat at the ball"
+    Diving: "competitive diving, with a diver jumping from a springboard or platform into a pool"
+    FrisbeeCatch: "a frisbee catch, with a person catching a flying disc"
+    GolfSwing: "a golf swing, with a golfer swinging a club to hit the ball"
+    HammerThrow: "a hammer throw, with an athlete spinning and releasing a heavy ball on a wire"
+    HighJump: "a high jump, with an athlete jumping backward over a horizontal bar onto a mat"
+    JavelinThrow: "a javelin throw, with an athlete running and throwing a spear"
+    LongJump: "a long jump, with an athlete sprinting and leaping into a sand pit"
+    PoleVault: "a pole vault, with an athlete using a long pole to vault over a high bar"
+    Shotput: "a shot put, with an athlete pushing a heavy ball away from the shoulder"
+    SoccerPenalty: "a soccer penalty kick, with a player shooting at the goal from the penalty spot"
+    TennisSwing: "a tennis swing, with a player hitting the ball with a racket"
+    ThrowDiscus: "a discus throw, with an athlete spinning and releasing a disc"
+    VolleyballSpiking: "a volleyball spike, with a player jumping and hitting the ball down over the net"
+
+data:
+  name: thumos14
+  annotation_format: official_txt   # official_txt | actionformer_json
+  official_txt:                     # extracted folders; *_val.txt / *_test.txt are found at any depth
+    validation_dir: data/thumos14/annotations/TH14_Temporal_annotations_validation
+    test_dir: data/thumos14/annotations/TH14_Temporal_annotations_test
+  actionformer_json: data/thumos14/annotations/thumos14.json
+  video_dirs:
+    validation: ${THUMOS14_VAL_VIDEOS:-data/thumos14/videos/validation}
+    test: ${THUMOS14_TEST_VIDEOS:-data/thumos14/videos/test}
+  video_ext: [".mp4"]
+  exclude_videos: []                # e.g. known mis-annotated test videos, if you decide to drop any
+  expected_counts: {validation: 200, test: 213}
+  splits_file: data/splits/thumos14_trackb.json
+  dev: {fraction: 0.2, seed: 0}     # 40 of the 200 training-pool videos

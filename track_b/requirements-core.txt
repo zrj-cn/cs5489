@@ -1,0 +1,6 @@
+# Lightweight dependencies: everything except the local model backend.
+# Enough for the smoke test, the Jev API backend, aggregation and evaluation.
+numpy>=1.24
+pillow>=10.1
+pyyaml>=6.0
+requests>=2.31

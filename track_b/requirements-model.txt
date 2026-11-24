@@ -1,0 +1,18 @@
+# Local Visual Jev backend. Pins follow the upstream repository
+# (third_party/Visual-Jev/code/requirements.txt), whose model code relies on
+# Qwen3-VL internals of transformers 5.17.0.
+#
+# Install torch/torchvision FIRST from the PyTorch index (large: the torch
+# wheel alone is ~0.87 GB, plus NVIDIA runtime wheels). This machine's driver
+# (550, CUDA 12.4) needs a CUDA 12.x build; upstream's cu130 build needs a
+# newer driver. cu126 builds of torch 2.14.0 exist (checked 2026-10-18):
+#
+#   pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu126
+#
+# then:  pip install -r track_b/requirements-model.txt
+transformers==5.17.0
+peft==0.21.0
+accelerate==1.15.0
+safetensors>=0.8.0
+tokenizers==0.23.2
+huggingface_hub==1.32.0

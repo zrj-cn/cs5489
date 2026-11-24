@@ -1,0 +1,63 @@
+{
+ "rec 9 frames (3x3), full res.": {
+  "sheet_px": [
+   888,
+   510
+  ],
+  "visual_tokens": 448,
+  "s_per_sheet": 0.5382163226604462,
+  "sheets_per_s": 1.8543640832209007,
+  "peak_gpu_mem_gib": 10.37
+ },
+ "rec 1 frame": {
+  "sheet_px": [
+   300,
+   280
+  ],
+  "visual_tokens": 81,
+  "s_per_sheet": 0.4321369603276253,
+  "sheets_per_s": 2.3190418963815294,
+  "peak_gpu_mem_gib": 9.23
+ },
+ "rec 4 frames (2x2)": {
+  "sheet_px": [
+   594,
+   342
+  ],
+  "visual_tokens": 209,
+  "s_per_sheet": 0.46480803191661835,
+  "sheets_per_s": 2.1482634066059174,
+  "peak_gpu_mem_gib": 9.59
+ },
+ "rec 16 frames (4x4)": {
+  "sheet_px": [
+   1182,
+   678
+  ],
+  "visual_tokens": 777,
+  "s_per_sheet": 0.721537796780467,
+  "sheets_per_s": 1.3656096020709179,
+  "peak_gpu_mem_gib": 11.42
+ },
+ "rec 9 frames at 200k px": {
+  "sheet_px": [
+   888,
+   510
+  ],
+  "visual_tokens": 180,
+  "s_per_sheet": 0.48513926938176155,
+  "sheets_per_s": 2.0590348340079636,
+  "peak_gpu_mem_gib": 9.51
+ },
+ "rec 9 frames at 100k px": {
+  "sheet_px": [
+   888,
+   510
+  ],
+  "visual_tokens": 91,
+  "s_per_sheet": 0.4350956343114376,
+  "sheets_per_s": 2.28226937052135,
+  "peak_gpu_mem_gib": 9.25
+ },
+ "_note": "one process, otherwise idle RTX 3090, bf16, 20 class questions per sheet, prefix-shared batch; detection sheets have the 3x3 layout of 'rec 9 frames'"
+}

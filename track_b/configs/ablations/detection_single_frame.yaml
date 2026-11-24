@@ -1,0 +1,10 @@
+# Detection without temporal context: one frame at each window centre.
+base: ../thumos14_visual_jev.yaml
+questions:
+  detection_context: >-
+    This image is a single frame from a sports video.
+  detection_template: "In this frame, is this taking place: {description}?"
+detection:
+  span_s: 0.0
+  n_frames: 1
+  contact_sheet: {rows: 1, cols: 1}
