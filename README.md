@@ -156,18 +156,6 @@ bash scripts/download_assets.sh videojev              # VideoJev-4B
   .venv-videojev/bin/python track_b/scripts/run_videojev_lora.py --name r16
   ```
 
-## Course concepts used
-
-- Video-level train/dev/test splits.
-- Grouped k-fold CV for every selection.
-- Hyper-parameter grids and ablations with capacity-matched controls.
-- Linear and RBF SVM, logistic regression, k-NN.
-- PCA, t-SNE and k-means (NMI/ARI).
-- Learning curves, overfitting and regularisation (dropout, LoRA).
-- Evaluation: t-tests, bootstrap CIs, McNemar, ROC-AUC, confusion matrices and DETAD error analysis.
-
-Details are in §4.3 (Table 1) of the course report.
-
 ## Acknowledgements
 
 This project builds on [ActionFormer](https://github.com/happyharrycn/actionformer_release), [TemporalMaxer](https://github.com/TuanTNG/TemporalMaxer), [Visual-Jev](https://github.com/guanxuyu-sv/Visual-Jev), [VideoJev](https://github.com/MCG-NJU/VideoJev) and [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct). All upstream code is used unmodified, from `third_party/`.

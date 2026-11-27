@@ -170,18 +170,6 @@ C=track_b/configs/thumos14_visual_jev.yaml
 .venv-videojev/bin/python track_b/scripts/run_videojev_lora.py --name r16
 ```
 
-## 用到的课程内容
-
-- 按视频划分 train / dev / test；
-- 所有选择都用分组 k 折交叉验证；
-- 超参数搜索与消融（配参数量相同的对照）；
-- 线性 / RBF SVM、逻辑回归、k-NN；
-- PCA、t-SNE、k-means（NMI / ARI）；
-- 学习曲线、过拟合与正则化（dropout、LoRA）；
-- t 检验、bootstrap 置信区间、McNemar 检验、ROC-AUC、混淆矩阵、DETAD 误差分析。
-
-详见课程报告 §4.3（表 1）。
-
 ## 致谢
 
 本项目基于 [ActionFormer](https://github.com/happyharrycn/actionformer_release)、[TemporalMaxer](https://github.com/TuanTNG/TemporalMaxer)、[Visual-Jev](https://github.com/guanxuyu-sv/Visual-Jev)、[VideoJev](https://github.com/MCG-NJU/VideoJev) 和 [Qwen3-VL](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)。所有上游代码均原样放在 `third_party/` 中使用，没有修改。
