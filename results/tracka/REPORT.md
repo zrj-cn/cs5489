@@ -10,7 +10,7 @@ with and without a feature-difference branch. Generated 2026-11-23. Code: `track
   gated fusion, regression-head-only branch, windowed differences, dropout, auxiliary boundary
   supervision and post-hoc boundary snapping. Each variant was compared with a capacity-matched
   *content* control on 3 seeds.
-* Test set (213 videos, 3 seeds, avg mAP over tIoU 0.3:0.7):
+* First-round test set (213 videos, 3 seeds, avg mAP over tIoU 0.3:0.7; the final 7-seed numbers are in the confirmation below):
   * ActionFormer **65.81 ± 0.26**
   * + content branch 65.55 ± 0.33
   * + diff branch **62.00 ± 0.15**

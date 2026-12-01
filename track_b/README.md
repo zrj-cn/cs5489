@@ -84,7 +84,6 @@ track_b/
   tests_trackb/         unit tests (run by `python -m trackb smoke`)
   tests_glue/           glue tests needing torch
   requirements-*.txt    core / model / analysis / videojev environments
-  docs/                 Track B architecture page (EN / ZH)
 scripts/                shared download helpers (download_assets.sh, hf_fetch.py, gpu_queue.py)
 third_party/Visual-Jev  upstream code @ a392eae (source only; no weights)
 third_party/VideoJev    upstream code @ 7f8b38a (reference; the checkpoint ships the same inference code)

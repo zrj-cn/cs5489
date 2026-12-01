@@ -21,11 +21,10 @@ ground-truth boundaries, ActivityNet-style mAP at tIoU 0.3:0.1:0.7.
   sharing one contact-sheet prefix.
 * **Qwen3-VL-4B without the adapter**: same everything, no LoRA (control).
 * **TypeSafe Jev API** (`jev-1.13.0`): the same contact sheet, context and
-  question texts as `noul` questions. Spending cap $3 (owner's decision);
-  **$2.06 spent** (19,514 requests, 49.1 M input tokens, ledger
+  question texts as `noul` questions. **$2.06 spent** in total (19,514 requests, 49.1 M input tokens, ledger
   `runs/api_spend.json`).
 * **Learned heads** (new): light classifiers trained on frozen Visual Jev
-  representations, the "action-specific adaptation" the proposal left open.
+  representations, a light action-specific adaptation.
 * **VideoJev-4B** (local, added 2026-10-20, §9): a Jev-style decision model
   that reads the video itself (native video tokens with timestamps) instead
   of a contact sheet. One grounding question per class gives a probability
@@ -306,7 +305,7 @@ sheet, bf16) and `tables/exec_paths.json`.
 * Learned heads add negligible cost at inference (one logistic regression on
   ≤140 numbers per window for the selected head).
 
-## 9. VideoJev-4B: a decision model that reads the video (added 2026-10-20)
+## 9. VideoJev-4B: a decision model that reads the video
 
 Tables `tables/videojev_dev.json` and `tables/videojev_test.json`
 (`python -m trackb.analysis.videojev_study dev|test`). Raw caches, detections and
@@ -421,7 +420,7 @@ include 0.
     full test set, and 0.268 vs 0.208 for the API on its subset.
   * Recognition: 0.794 vs 0.750–0.761.
   * It does not reach the trained heads on Visual Jev features (0.194 mAP,
-    0.829 accuracy). No heads were trained on VideoJev (§10).
+    0.829 accuracy). Heads on VideoJev scores are in §9b.
 * **The gain is in boundaries and background, not in ranking per time point.**
   * Its per-window mAP is the lowest of the three (0.416). It is measured on its
     own 0.5 s grid rather than the 1 s window grid.
@@ -553,7 +552,7 @@ include 0.
   commit `7f8b38a` of 18 Oct). It is not independently replicated beyond the
   demo check above.
 
-## 9b. Learned heads on VideoJev scores (added 2026-11-18)
+## 9b. Learned heads on VideoJev scores
 
 Table `tables/videojev_heads.json` (`python -m trackb.analysis.videojev_heads`).
 The 160 train videos were scored by VideoJev (grounding + class gate; ≈3.3 GPU-hours
@@ -611,7 +610,7 @@ Differences are within noise (SE ≈ 0.018); 14% of predictions change after
 re-wording. Limits: paraphrases written by us, 6 distractors only, no videos of
 genuinely new actions.
 
-## 9c. LoRA fine-tuning of VideoJev-4B (added 2026-11-18)
+## 9c. LoRA fine-tuning of VideoJev-4B
 
 Run `runs/videojev_lora/r16` (driver `track_b/scripts/run_videojev_lora.py`, trainer
 `track_b/trackb/finetune/videojev_lora.py`). LoRA (rank 16, alpha 32, ~32.5 M trainable
@@ -643,7 +642,7 @@ Second seed (run `r16_seed1`, seed 1, all else identical): selected epoch 3 / 60
 * **Fine-tuning the VLM itself on contact sheets** (Visual Jev): not done.
   VideoJev-4B was LoRA fine-tuned (§9c); one run, one seed, no hyper-parameter search.
 * **API on the full test set for detection**: limited to a predefined
-  quarter of the test videos by the $3 budget (full set ≈ $4.9).
+  quarter of the test videos by our API budget (full set ≈ $4.9).
 * **Qwen3-VL detection heads / Qwen train-split scoring**: the adapter control
   was evaluated zero-shot only (dev and full test). The main detection runs
   had already used Visual Jev (selected design before the control was run);
@@ -658,27 +657,8 @@ Second seed (run `r16_seed1`, seed 1, all else identical): selected epoch 3 / 60
   over the chunk, which would allow co-occurring classes such as Diving and
   CliffDiving), and computing the gate inside `score-videos` to avoid a second
   decoding pass, were not tried.
-* Rubric items that belong to Track A (I3D features, ActionFormer,
-  TemporalMaxer) are not part of Track B.
 
-## 11. How Track B maps onto the rubric
-
-| Criterion | Track B evidence |
-|---|---|
-| Methods | Zero-shot structured decisions with 4 decision models: Visual Jev, unadapted Qwen3-VL and the TypeSafe Jev API on contact sheets, and VideoJev-4B on native video (§9), plus a zero-shot class gate from VideoJev's own choice answers; 4 classifier families on frozen features (logistic regression, linear SVM, RBF SVM, k-NN); per-class window heads for detection; rule-based aggregation with a 72-setting grid. |
-| Experiment setup | Video-level train/dev split for design choices; 5-fold video-grouped CV for every classifier hyper-parameter and for the aggregation search (CV mAP reported alongside test); heads' aggregation tuned on out-of-fold probabilities; test touched once per system (VideoJev: once with frozen settings, plus one disclosed sensitivity check); paired video bootstrap and McNemar tests for system comparisons. |
-| Features | 8 recognition representations (decision margins, vision-tower pooling: mean, mean+std, temporal differences, ordered concatenation; LM image-token mean, LM last token, combination) and 7 window representations (with/without neighbour + difference context); sheet design variants (1–16 frames, resolution, order); native video tokens with per-candidate grounding scores on a 0.5 s grid (VideoJev). |
-| DimRed / clustering | PCA inside every pipeline (dimension chosen by CV), PCA dimension sweep and explained variance, k-means (NMI/ARI/purity) per representation, t-SNE maps. |
-| Extra – data | Class balance and shift, duration distributions vs window settings, background coverage, same-class gaps, co-occurrence, annotation errors, example timelines. |
-| Extra – methods | Vision-language models as zero-shot yes/no deciders over contact sheets; hosted decision API; a video-native candidate-scoring model (one grounding question per class over a shared video prefix, chunked inference on overlapping windows); a zero-shot class gate that combines the model's grounding and multiple-choice answers (selected on dev, 0.158 → 0.235 test mAP); learned heads on frozen VLM representations; soft-NMS interval aggregation. |
-| Extra – features | Contact sheets as a video representation; frozen VLM hidden states and decision margins as features; temporal-context window features. |
-| Justification | Each step followed from a measured problem: boundary blur (profiles) → span choice; near-binary scores and scene priors (calibration, timelines) → learned heads; short actions (data) → recall-by-length analysis; bag-of-views sheets, boundary blur and background "yes" answers → a video-native decision model (§9); absent-class false positives across videos → the class gate (§9). |
-| Report / figures | 20 figures in `figures/`, tables in `tables/`, this document. |
-
-Items that are Track A's (I3D features, ActionFormer, TemporalMaxer) are not
-repeated here.
-
-## 12. Figure index (for the report and slides)
+## 11. Figure index
 
 | Figure | Shows |
 |---|---|
@@ -702,7 +682,7 @@ repeated here.
 | `videojev_per_class_test.png` | per-class test AP of Visual Jev, Qwen3-VL, VideoJev and VideoJev + gate, by action length |
 | `videojev_gate_timelines_test.png` | class gate before/after on two test videos: one where it helps, one where it hurts |
 
-## 13. Reproduce
+## 12. Reproduce
 
 ```bash
 bash track_b/scripts/reproduce_experiments.sh data          # statistics + data figures (CPU)

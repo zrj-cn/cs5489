@@ -5,9 +5,8 @@ only, with Hugging Face offline mode forced on. Every large asset below must
 be fetched by you; `scripts/download_assets.sh <target>` wraps the commands,
 but no part of the framework runs it.
 
-Status as of 2026-10-18 (VideoJev rows: 2026-10-20): everything below except the optional rows has been
-**downloaded** with the commands in this file. Sizes come from the Hub's file
-listings, and every LFS file was checked against its SHA-256.
+Sizes come from the Hub's file listings, and every LFS file is checked
+against its SHA-256 on download.
 
 | Asset | Source | Size | Local destination (config key) |
 |---|---|---|---|
@@ -18,7 +17,7 @@ listings, and every LFS file was checked against its SHA-256.
 | THUMOS14 videos: the 200 validation + 213 test videos with temporal annotations | HF mirror `athar0315/Thumos14` (original mp4 files) | 34.8 GB | `data/thumos14/hf_mirror/videos`, symlinked into `data/thumos14/videos/{validation,test}` |
 | `ZhuYuhan/VideoJev-4B` @ `1c1a253` (complete HF package: weights, processor, remote code) | Hugging Face (Apache-2.0) | 8.96 GB | `models/VideoJev-4B` (`videojev.model_path`) |
 | VideoJev source code | GitHub `MCG-NJU/VideoJev`, commit `7f8b38a` | ~9 MB | `third_party/VideoJev` (reference; the backend runs the checkpoint's own copy, byte-identical to `videojev_hf/`) |
-| Optional: PyTorch 2.14.0 + torchvision 0.29.0 (cu126) plus the HF stack | PyTorch index / PyPI | torch wheel 869 MB + NVIDIA wheels (several GB) | project venv. **Not installed** (see below) |
+| Optional: PyTorch 2.14.0 + torchvision 0.29.0 (cu126) plus the HF stack | PyTorch index / PyPI | torch wheel 869 MB + NVIDIA wheels (several GB) | project venv (see below) |
 
 Source notes:
 
@@ -42,7 +41,7 @@ Source notes:
 
 ## Commands
 
-Set up the environment first. Neither command has been run.
+Set up the environment first.
 
 ```bash
 bash track_b/scripts/setup_env.sh core
@@ -81,7 +80,7 @@ bash scripts/download_assets.sh thumos-videos
 
 For exact reproducibility, pin `QWEN_REV` / `ADAPTER_REV` to commit hashes.
 
-VideoJev (downloaded 2026-10-20, SHA-256 checked; revisions are pinned in the script):
+VideoJev (SHA-256 checked; revisions are pinned in the script):
 
 ```bash
 bash scripts/download_assets.sh videojev
@@ -107,7 +106,7 @@ that, from `api.key_file`, which defaults to
 override that path with `$TYPESAFE_API_KEY_FILE`. The key is never printed or
 logged, and `api/` is listed in `.gitignore`.
 
-# Track A (ActionFormer / TemporalMaxer), downloaded 2026-11-23
+# Track A (ActionFormer / TemporalMaxer)
 
 | Asset | Source | Size | Local destination |
 |---|---|---|---|

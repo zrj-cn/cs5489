@@ -37,9 +37,16 @@ from .paths import AF_JSON, FEATS, ROOT, SPLITS, TRACKA_JSON
 VIDEOS = ROOT / "data" / "thumos14" / "videos"
 
 
+# ffprobe values of the videos missing from ActionFormer's json, used when the
+# mp4 is not present (Track A needs only the I3D features).
+KNOWN_META = {"video_test_0001292": {"fps": 30.0, "duration": 232.5}}
+
+
 def probe(vid: str, videos: Path = VIDEOS) -> dict:
     sub = "validation" if "validation" in vid else "test"
     f = Path(videos) / sub / f"{vid}.mp4"
+    if not f.exists() and vid in KNOWN_META:
+        return dict(KNOWN_META[vid])
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                           "stream=r_frame_rate,duration", "-of", "json", str(f)],
                          capture_output=True, text=True, check=True)

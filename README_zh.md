@@ -55,14 +55,76 @@ results/             两条路线的实验结果（汇总表、实验记录、�
 
 以下内容**不在 git 中**，需要在本地生成或下载：`data/`（`data/splits/` 除外）、`models/`、`runs/`、`third_party/`、`api/`（API 密钥）和 `.venv*` 环境。
 
+## 数据
+
+**数据集：THUMOS14**（时序动作检测，20 个体育动作类别）。官方页面：<https://www.crcv.ucf.edu/THUMOS14/>。我们只使用带时序标注的视频：200 个 validation 视频（作为训练集）和 213 个 test 视频。**本仓库不包含任何数据**，只包含我们的划分文件 `data/splits/thumos14_trackb.json`（train 160 / dev 40 / test 213，仅视频 ID）。
+
+### 下载地址
+
+| 内容 | 使用者 | 来源（具体 URL） | 大小 |
+|---|---|---|---|
+| 时序标注（validation、test） | Track B | <https://www.crcv.ucf.edu/THUMOS14/Validation_set/TH14_Temporal_annotations_validation.zip>、<https://www.crcv.ucf.edu/THUMOS14/test_set/TH14_Temporal_annotations_test.zip> | 各 0.2 MB |
+| 视频（413 个带标注的 mp4） | Track B | 官方压缩包 `https://storage.googleapis.com/thumos14_files/TH14_{validation,Test}_set_mp4.zip` 返回 HTTP 403，因此使用原始文件的 Hugging Face 镜像：<https://huggingface.co/datasets/athar0315/Thumos14> | 34.8 GB |
+| 双流 I3D 特征 + 标注 json（ActionFormer 发布） | Track A | Google Drive <https://drive.google.com/file/d/1zt2eoldshf99vJMDuu8jqxda55dCyhZP>（链接来自 [ActionFormer README](https://github.com/happyharrycn/actionformer_release)）；md5 `375f76ffbf7447af1035e694971ec9b2` | 4.74 GB |
+| ActionFormer 官方 checkpoint（可选，用于环境检查） | Track A | Google Drive <https://drive.google.com/file/d/1isG3bc1dG5-llBRFCivJwz_7c_b0XDcY> | 433 MB |
+
+Track B 用到的预训练模型（不属于数据）：[Qwen/Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)、[guanxuyu/visual-jev-4b-answer-sft](https://huggingface.co/guanxuyu/visual-jev-4b-answer-sft)、[ZhuYuhan/VideoJev-4B](https://huggingface.co/ZhuYuhan/VideoJev-4B)。所有资源的大小、版本和校验值见 [`DOWNLOADS.md`](DOWNLOADS.md)。
+
+### 下载与预处理
+
+`scripts/download_assets.sh` 会下载、校验并放到正确位置。在仓库根目录运行：
+
+```bash
+source env.sh
+# Track A
+bash scripts/download_assets.sh tracka-features      # 下载 + md5 校验 + 解压 I3D 特征
+bash scripts/download_assets.sh tracka-pretrained    # 可选
+bash track_a/scripts/tracka_experiments.sh prepare   # 按我们的 train/dev/test 划分生成 thumos14_tracka.json
+# Track B
+bash scripts/download_assets.sh thumos-annotations   # 下载并解压官方标注
+bash scripts/download_assets.sh thumos-videos        # 下载 413 个带标注视频，并链接到 videos/{validation,test}
+bash scripts/download_assets.sh qwen && bash scripts/download_assets.sh adapter && bash scripts/download_assets.sh videojev
+.venv/bin/python -m trackb check-assets --config track_b/configs/thumos14_visual_jev.yaml   # 检查所有路径
+```
+
+不需要其他预处理：Track B 运行时直接从 mp4 解码帧，Track A 直接读取 `.npy` 特征。如果手动下载，请按下面的结构放置。
+
+### 目录结构
+
+```
+<仓库根目录>/
+├── data/
+│   ├── splits/thumos14_trackb.json                      （在 git 中）train 160 / dev 40 / test 213
+│   └── thumos14/
+│       ├── annotations/                                 Track B
+│       │   ├── TH14_Temporal_annotations_validation/annotation/<Class>_val.txt
+│       │   └── TH14_Temporal_annotations_test/TH14_Temporal_Annotations_Test/annotations/<Class>_test.txt
+│       ├── videos/                                      Track B
+│       │   ├── validation/video_validation_XXXXXXX.mp4  （200 个）
+│       │   └── test/video_test_XXXXXXX.mp4              （213 个）
+│       └── actionformer/                                Track A
+│           ├── i3d_features/video_*.npy                 （413 个，T × 2048）
+│           ├── annotations/thumos14.json                （压缩包自带）
+│           ├── annotations/thumos14_tracka.json         （由 prepare 生成）
+│           └── pretrained/thumos_i3d_reproduce/         （可选 checkpoint）
+├── models/                                              Track B
+│   ├── Qwen3-VL-4B-Instruct/
+│   ├── visual-jev-4b-answer-sft/
+│   └── VideoJev-4B/
+└── third_party/                                         上游代码（`download_assets.sh third-party`）
+```
+
+运行输出写入 `runs/`（自动创建）。
+
 ## 快速上手（Quick Start）
 
 所有命令都在**仓库根目录**运行。我们在 Linux + RTX 3090（CUDA 驱动 ≥ 550）上测试过。
 
-### 0. 克隆并配置环境
+### 0. 获取代码并配置环境
+
+下载并解压本仓库（或 `git clone https://github.com/zrj-cn/cs5489.git`），然后进入该目录。
 
 ```bash
-git clone git@github.com:zrj-cn/cs5489.git && cd cs5489
 source env.sh                                   # 设置 PYTHONPATH
 bash scripts/download_assets.sh third-party     # 按固定 commit 拉取 ActionFormer、TemporalMaxer、Visual-Jev、VideoJev
 ```
@@ -83,7 +145,7 @@ python3.11 -m venv .venv-tracka
 # VideoJev（.venv-videojev，Python 3.12）：按 track_b/requirements-videojev.txt 开头的步骤安装
 ```
 
-### 1. 基本检查：不需要数据和模型权重（约 3 分钟）
+### 1. 基本检查：不需要数据和模型权重，只需要第 0 步下载的上游代码（约 3 分钟）
 
 ```bash
 .venv/bin/python -m trackb smoke                                          # Track B 单元测试 + mock 端到端流程
